@@ -8,6 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -324,7 +325,12 @@
             <!-- Calendar Section -->
             <div class="glass-card rounded-3xl p-4 sm:p-6">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                    <h2 class="text-lg font-bold text-slate-800">🗓️ ปฏิทินบันทึกเวลา</h2>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h2 class="text-lg font-bold text-slate-800">🗓️ ปฏิทินบันทึกเวลา</h2>
+                        <button type="button" onclick="openRosterModal()" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-semibold transition active:scale-95">
+                            📤 อัปโหลดตารางเวร
+                        </button>
+                    </div>
                     <div id="monthTabs" class="flex flex-wrap gap-1.5"></div>
                 </div>
 
@@ -459,6 +465,62 @@
                     </button>
                     <p class="text-[11px] text-slate-400 text-center mt-1.5">ดึงข้อมูลการเข้างาน, วันหยุด, ขอหยุด และโน้ตจากไฟล์เดิมอัตโนมัติ</p>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== ROSTER UPLOAD MODAL ==================== -->
+    <div id="rosterModal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="glass-card w-full max-w-lg rounded-3xl p-6 animate-pop max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900">📤 อัปโหลดตารางเวร (Duty Roster)</h3>
+                    <p class="text-xs text-slate-500">รองรับไฟล์ Excel (.xlsx, .csv) หรือรูปภาพ (.jpg, .png)</p>
+                </div>
+                <button type="button" onclick="closeRosterModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">×</button>
+            </div>
+
+            <label class="block border-2 border-dashed border-sky-300 bg-sky-50/50 hover:bg-sky-50 rounded-2xl p-6 text-center cursor-pointer transition mb-4">
+                <input type="file" id="rosterFileInput" accept=".xlsx,.xls,.csv,image/*" class="hidden" onchange="handleRosterFile(event)">
+                <div class="text-3xl mb-2">📄</div>
+                <div class="text-sm font-semibold text-sky-800">คลิกเพื่อเลือกไฟล์ตารางเวร</div>
+                <div class="text-xs text-slate-500 mt-1">ระบบจะอ่านกะงาน (06=เข้างาน, DO=หยุด, VC/PH=ขอหยุด) ให้อัตโนมัติ</div>
+            </label>
+
+            <div id="rosterStatus" class="hidden mb-4 p-3 rounded-xl text-sm font-medium"></div>
+
+            <div id="rosterPreviewWrap" class="hidden space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">เลือกชื่อของคุณในตาราง:</label>
+                    <select id="rosterStaffSelect" onchange="renderRosterPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white"></select>
+                </div>
+                <div id="rosterMonthRow" class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">ปี (ค.ศ.)</label>
+                        <input type="number" id="rosterYear" value="2026" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">เดือนเริ่มต้นในตาราง</label>
+                        <select id="rosterMonth" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                            <option value="1">ม.ค. (1)</option>
+                            <option value="2">ก.พ. (2)</option>
+                            <option value="3">มี.ค. (3)</option>
+                            <option value="4">เม.ย. (4)</option>
+                            <option value="5">พ.ค. (5)</option>
+                            <option value="6">มิ.ย. (6)</option>
+                            <option value="7">ก.ค. (7)</option>
+                            <option value="8">ส.ค. (8)</option>
+                            <option value="9">ก.ย. (9)</option>
+                            <option value="10">ต.ค. (10)</option>
+                            <option value="11">พ.ย. (11)</option>
+                            <option value="12" selected>ธ.ค. (12)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="bg-slate-50 rounded-2xl p-3 max-h-40 overflow-y-auto text-xs" id="rosterPreviewSummary"></div>
+                <button type="button" onclick="applyRosterToCalendar()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-sm transition">
+                    ✅ นำเข้าตารางเวรลงปฏิทินของฉัน
+                </button>
             </div>
         </div>
     </div>
@@ -741,7 +803,7 @@
 
             pullFromCloud(true).then(function(accounts) {
                 if (btn) { btn.disabled = false; btn.textContent = origText; }
-                var acc = accounts[email];
+                var acc = (accounts && accounts[email]) ? accounts[email] : readJSON(STORAGE_ACCOUNTS, {})[email];
                 if (acc && acc.password === password) {
                     currentUser = { uid: acc.uid, email: email };
                     userProfile = Object.assign({}, userProfile, acc.profile || {});
@@ -750,6 +812,20 @@
                     enterApp();
                 } else {
                     showAuthAlert('ไม่พบบัญชีหรือรหัสผ่านไม่ถูกต้อง (กดแท็บ "สมัครสมาชิกใหม่" เพื่อเริ่มต้นได้เลยครับ)');
+                }
+            }).catch(function(err) {
+                if (btn) { btn.disabled = false; btn.textContent = origText; }
+                console.error('Login error:', err);
+                var localAccounts = readJSON(STORAGE_ACCOUNTS, {});
+                var acc = localAccounts[email];
+                if (acc && acc.password === password) {
+                    currentUser = { uid: acc.uid, email: email };
+                    userProfile = Object.assign({}, userProfile, acc.profile || {});
+                    entries = acc.entries || {};
+                    writeJSON(STORAGE_SESSION, { uid: acc.uid, email: email });
+                    enterApp();
+                } else {
+                    showAuthAlert('เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองใหม่อีกครั้งครับ');
                 }
             });
         }
@@ -1189,230 +1265,232 @@
             if (startVal > endVal) {
                 showToast('วันเริ่มต้องไม่เกินวันจบครับ');
                 return;
+        // ==================== ROSTER UPLOAD (EXCEL & IMAGE) ====================
+        var parsedRoster = null; // { dates: ['21','22',...], staff: [{ name, position, shifts: ['06','DO',...] }] }
+
+        function openRosterModal() {
+            document.getElementById('rosterModal').classList.remove('hidden');
+            document.getElementById('rosterStatus').classList.add('hidden');
+            document.getElementById('rosterPreviewWrap').classList.add('hidden');
+            document.getElementById('rosterFileInput').value = '';
+            parsedRoster = null;
+        }
+
+        function closeRosterModal() {
+            document.getElementById('rosterModal').classList.add('hidden');
+        }
+
+        function setRosterStatus(msg, isError) {
+            var el = document.getElementById('rosterStatus');
+            el.textContent = msg;
+            el.className = isError
+                ? 'mb-4 p-3 rounded-xl text-sm font-medium bg-rose-50 text-rose-700 border border-rose-200'
+                : 'mb-4 p-3 rounded-xl text-sm font-medium bg-sky-50 text-sky-800 border border-sky-200';
+            el.classList.remove('hidden');
+        }
+
+        function handleRosterFile(e) {
+            var file = e.target.files && e.target.files[0];
+            if (!file) return;
+            var name = file.name.toLowerCase();
+            if (name.endsWith('.xlsx') || name.endsWith('.xls') || name.endsWith('.csv')) {
+                parseExcelRoster(file);
+            } else if (file.type.startsWith('image/')) {
+                parseImageRoster(file);
+            } else {
+                setRosterStatus('รองรับเฉพาะไฟล์ Excel (.xlsx, .xls, .csv) หรือรูปภาพ (.jpg, .png) ครับ', true);
             }
-            userProfile.name = document.getElementById('profName').value.trim() || userProfile.name;
-            userProfile.hotel = document.getElementById('profHotel').value.trim() || userProfile.hotel;
-            userProfile.offPerMonth = Math.max(0, Number(document.getElementById('profOffPerMonth').value) || 0);
-            userProfile.maxReq = Math.max(0, Number(document.getElementById('profMaxReq').value) || 0);
-            userProfile.startDate = startVal;
-            userProfile.endDate = endVal;
-            closeProfileModal();
+        }
+
+        function parseExcelRoster(file) {
+            if (typeof XLSX === 'undefined') {
+                setRosterStatus('ไม่สามารถโหลดตัวอ่าน Excel ได้ กรุณาเช็กอินเทอร์เน็ตครับ', true);
+                return;
+            }
+            setRosterStatus('กำลังอ่านไฟล์ Excel...', false);
+            var reader = new FileReader();
+            reader.onload = function(ev) {
+                try {
+                    var data = new Uint8Array(ev.target.result);
+                    var wb = XLSX.read(data, { type: 'array' });
+                    var sheet = wb.Sheets[wb.SheetNames[0]];
+                    var rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+
+                    // หาแถวที่มีเลขวันที่ (1-31) เรียงกันหลายช่อง
+                    var dateRowIdx = -1;
+                    var dateCols = [];
+                    for (var r = 0; r < rows.length; r++) {
+                        var cols = [];
+                        for (var c = 0; c < rows[r].length; c++) {
+                            var v = String(rows[r][c]).trim();
+                            if (/^\d{1,2}$/.test(v) && Number(v) >= 1 && Number(v) <= 31) {
+                                cols.push({ col: c, day: Number(v) });
+                            }
+                        }
+                        if (cols.length >= 10) {
+                            dateRowIdx = r;
+                            dateCols = cols;
+                            break;
+                        }
+                    }
+
+                    if (dateRowIdx === -1) {
+                        setRosterStatus('ไม่พบแถววันที่ในไฟล์ Excel กรุณาลองอัปโหลดเป็นรูปภาพแทนครับ', true);
+                        return;
+                    }
+
+                    var staff = [];
+                    for (var sr = dateRowIdx + 1; sr < rows.length; sr++) {
+                        var row = rows[sr];
+                        var staffName = String(row[1] || row[0] || '').trim();
+                        if (!staffName || /^(total|approved|request|kitchen|front|f&b|housekeeping)/i.test(staffName)) continue;
+                        var shifts = dateCols.map(function(dc) {
+                            return String(row[dc.col] || '').trim().toUpperCase();
+                        });
+                        var hasAny = shifts.some(function(s) { return s !== ''; });
+                        if (hasAny) {
+                            staff.push({ name: staffName, position: String(row[2] || '').trim(), shifts: shifts });
+                        }
+                    }
+
+                    if (!staff.length) {
+                        setRosterStatus('พบตารางแต่ไม่พบรายชื่อพนักงานครับ', true);
+                        return;
+                    }
+
+                    parsedRoster = {
+                        dates: dateCols.map(function(dc) { return dc.day; }),
+                        staff: staff
+                    };
+                    populateRosterSelect();
+                    setRosterStatus('อ่านไฟล์ Excel สำเร็จ! พบ ' + staff.length + ' คน เลือกชื่อของคุณด้านล่างได้เลยครับ', false);
+                } catch (err) {
+                    console.error(err);
+                    setRosterStatus('ไม่สามารถอ่านไฟล์ Excel นี้ได้ครับ', true);
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function parseImageRoster(file) {
+            setRosterStatus('กำลังให้ AI อ่านตารางเวรจากรูปภาพ... (รอสักครู่นะครับ)', false);
+            var reader = new FileReader();
+            reader.onload = function(ev) {
+                var base64Data = ev.target.result.split(',')[1];
+                var mimeType = file.type || 'image/jpeg';
+                var prompt = 'Read this hotel duty roster table image and return ONLY valid JSON with format: {"dates":[21,22,...],"staff":[{"name":"Pranot T.","position":"Sous Chef","shifts":["06","DO","VC",...]}]}. Keep shifts array same length as dates array. Do not include summary columns like total DO or WOP.';
+                var payload = {
+                    contents: [{
+                        role: 'user',
+                        parts: [
+                            { text: prompt },
+                            { inlineData: { mimeType: mimeType, data: base64Data } }
+                        ]
+                    }],
+                    generationConfig: { responseMimeType: 'application/json' }
+                };
+                fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                })
+                .then(function(res) { return res.json(); })
+                .then(function(result) {
+                    var text = result && result.candidates && result.candidates[0] && result.candidates[0].content && result.candidates[0].content.parts && result.candidates[0].content.parts[0] ? result.candidates[0].content.parts[0].text : '';
+                    if (!text) throw new Error('Empty AI response');
+                    var obj = JSON.parse(text);
+                    if (!obj.dates || !obj.staff || !obj.staff.length) throw new Error('Invalid format');
+                    parsedRoster = obj;
+                    populateRosterSelect();
+                    setRosterStatus('อ่านรูปตารางเวรสำเร็จ! พบ ' + obj.staff.length + ' คน เลือกชื่อของคุณได้เลยครับ', false);
+                })
+                .catch(function(err) {
+                    console.error(err);
+                    setRosterStatus('ไม่สามารถอ่านรูปตารางเวรได้ กรุณาลองอัปโหลดเป็นไฟล์ Excel (.xlsx / .csv) หรือรูปที่ชัดขึ้นครับ', true);
+                });
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function populateRosterSelect() {
+            var sel = document.getElementById('rosterStaffSelect');
+            sel.innerHTML = parsedRoster.staff.map(function(st, i) {
+                var label = st.name + (st.position ? ' (' + st.position + ')' : '');
+                return '<option value="' + i + '">' + escapeHtml(label) + '</option>';
+            }).join('');
+            document.getElementById('rosterPreviewWrap').classList.remove('hidden');
+            renderRosterPreview();
+        }
+
+        function mapShiftToStatus(shift) {
+            var s = String(shift || '').trim().toUpperCase();
+            if (!s) return '';
+            if (s === 'DO' || s === 'OFF') return 'off';
+            if (s === 'VC' || s === 'PH' || s === 'RQ' || s === 'AL' || s === 'SL' || s === 'REQUEST') return 'request';
+            return 'work';
+        }
+
+        function renderRosterPreview() {
+            if (!parsedRoster) return;
+            var idx = Number(document.getElementById('rosterStaffSelect').value) || 0;
+            var st = parsedRoster.staff[idx];
+            var workCount = 0, offCount = 0, reqCount = 0;
+            st.shifts.forEach(function(sh) {
+                var mapped = mapShiftToStatus(sh);
+                if (mapped === 'work') workCount++;
+                else if (mapped === 'off') offCount++;
+                else if (mapped === 'request') reqCount++;
+            });
+            document.getElementById('rosterPreviewSummary').innerHTML =
+                '<div class="font-semibold text-slate-800 mb-1">สรุปของ ' + escapeHtml(st.name) + ' (' + parsedRoster.dates.length + ' วัน)</div>' +
+                '<div class="flex flex-wrap gap-3">' +
+                '<span class="text-emerald-700 font-semibold">✅ เข้างาน ' + workCount + ' วัน</span>' +
+                '<span class="text-sky-700 font-semibold">🛌 หยุดประจำ ' + offCount + ' วัน</span>' +
+                '<span class="text-amber-700 font-semibold">⭐ ขอหยุด/ลา ' + reqCount + ' วัน</span>' +
+                '</div>';
+        }
+
+        function applyRosterToCalendar() {
+            if (!parsedRoster) return;
+            var idx = Number(document.getElementById('rosterStaffSelect').value) || 0;
+            var st = parsedRoster.staff[idx];
+            var year = Number(document.getElementById('rosterYear').value) || new Date().getFullYear();
+            var month = Number(document.getElementById('rosterMonth').value) || (new Date().getMonth() + 1);
+            var prevDay = 0;
+            var imported = 0;
+
+            for (var i = 0; i < parsedRoster.dates.length; i++) {
+                var day = Number(parsedRoster.dates[i]);
+                if (!day) continue;
+                // ถ้าวันที่กระโดดจากปลายเดือนกลับไปวันที่ 1 ให้ขยับเดือนขึ้นอัตโนมัติ
+                if (prevDay > 0 && day < prevDay) {
+                    month++;
+                    if (month > 12) { month = 1; year++; }
+                }
+                prevDay = day;
+
+                var dStr = year + '-' + String(month).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+                var rawShift = String(st.shifts[i] || '').trim().toUpperCase();
+                var mapped = mapShiftToStatus(rawShift);
+                if (!mapped) continue;
+
+                var cur = entries[dStr] || {};
+                entries[dStr] = {
+                    status: mapped,
+                    timeIn: cur.timeIn || (/^\d{2}$/.test(rawShift) ? (rawShift + ':00') : ''),
+                    timeOut: cur.timeOut || '',
+                    note: cur.note || (rawShift ? ('กะจากตาราง: ' + rawShift) : '')
+                };
+                imported++;
+            }
+
             saveUserData();
-            updateHeader();
-            buildMonthTabs();
             renderCalendar();
             renderStats();
             renderFriendsBoard();
-            showToast('อัปเดตโปรไฟล์เรียบร้อย!');
-        }
-
-        function importOldTrackerData() {
-            var OLD_KEY = 'commis_chef_intern_tracker_v1';
-            var raw = null;
-            try {
-                raw = localStorage.getItem(OLD_KEY);
-            } catch (e) {}
-
-            if (!raw) {
-                showToast('ไม่พบข้อมูลเก่าในเบราว์เซอร์นี้ (หากอยู่คนละไฟล์/โดเมน ข้อมูลจะไม่แชร์กันครับ)');
-                return;
-            }
-
-            try {
-                var parsed = JSON.parse(raw);
-                var oldDays = (parsed && parsed.days) ? parsed.days : {};
-                var count = 0;
-
-                for (var dateStr in oldDays) {
-                    if (!oldDays.hasOwnProperty(dateStr)) continue;
-                    var info = oldDays[dateStr];
-                    if (!info) continue;
-
-                    var mappedStatus = '';
-                    if (info.status === 'worked') mappedStatus = 'work';
-                    else if (info.status === 'off') mappedStatus = 'off';
-                    else if (info.status === 'request') mappedStatus = 'request';
-
-                    var note = (info.note || '').trim();
-                    if (!mappedStatus && !note) continue;
-
-                    var cur = entries[dateStr] || {};
-                    entries[dateStr] = {
-                        status: cur.status || mappedStatus,
-                        timeIn: cur.timeIn || '',
-                        timeOut: cur.timeOut || '',
-                        note: cur.note || note
-                    };
-                    count++;
-                }
-
-                saveUserData();
-                renderCalendar();
-                renderStats();
-                renderFriendsBoard();
-                closeProfileModal();
-                if (count > 0) {
-                    fireConfetti();
-                    showToast('นำเข้าข้อมูลเก่าเรียบร้อย ' + count + ' วัน!');
-                } else {
-                    showToast('พบข้อมูลเก่าแต่ยังไม่มีวันที่ติ๊กไว้ครับ');
-                }
-            } catch (e) {
-                showToast('ไม่สามารถอ่านข้อมูลเก่าได้ครับ');
-            }
-        }
-
-        // ==================== FRIENDS BOARD ====================
-        function buildFriendsList() {
-            var list = [];
-            var accounts = readJSON(STORAGE_ACCOUNTS, {});
-
-            for (var email in accounts) {
-                if (!accounts.hasOwnProperty(email)) continue;
-                var acc = accounts[email];
-                if (!acc || !acc.profile) continue;
-                var st = computeStats(acc.profile, acc.entries || {});
-                list.push({
-                    uid: acc.uid,
-                    name: acc.profile.name,
-                    deptKey: acc.profile.deptKey,
-                    position: acc.profile.position,
-                    hotel: acc.profile.hotel,
-                    worked: st.worked,
-                    pctAll: st.pctAll,
-                    remain: st.calRemain,
-                    hours: st.hours
-                });
-            }
-
-            list.sort(function(a, b) {
-                return (b.pctAll || 0) - (a.pctAll || 0);
-            });
-            return list;
-        }
-
-        function renderFriendsBoard() {
-            var allList = buildFriendsList();
-            var searchEl = document.getElementById('friendSearchInput');
-            var query = searchEl ? searchEl.value.trim().toLowerCase() : '';
-
-            var list = allList.filter(function(f) {
-                if (!query) return true;
-                var hay = ((f.name || '') + ' ' + (f.position || '') + ' ' + (f.hotel || '')).toLowerCase();
-                return hay.indexOf(query) !== -1;
-            });
-
-            document.getElementById('friendsCount').textContent = list.length + ' คน';
-            var grid = document.getElementById('friendsGrid');
-
-            if (!list.length) {
-                grid.innerHTML = '<div class="col-span-full text-center py-8 text-sm text-slate-400">' +
-                    (query ? 'ไม่พบเพื่อนที่ตรงกับ "' + escapeHtml(query) + '"' : 'ยังไม่มีเพื่อนในระบบ ชวนเพื่อนมาสมัครสมาชิกได้เลย!') +
-                    '</div>';
-                return;
-            }
-
-            grid.innerHTML = list.map(function(f) {
-                var isMe = currentUser && f.uid === currentUser.uid;
-                var cardCls = isMe ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200 bg-white';
-                var meTag = isMe ? ' <span class="text-xs text-emerald-600">(คุณ)</span>' : '';
-                var safeUid = escapeHtml(f.uid);
-                var safeNameAttr = escapeHtml(f.name).replace(/'/g, '');
-                var cheerMsgId = 'cheerMsg_' + safeUid.replace(/[^a-zA-Z0-9_-]/g, '');
-
-                var cheerControls = isMe ? '' : (
-                    '<div class="space-y-2 pt-2 border-t border-slate-100">' +
-                        '<div class="flex gap-1.5">' +
-                            '<input type="text" id="' + cheerMsgId + '" placeholder="พิมพ์ข้อความให้กำลังใจ..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-200 focus:ring-2 focus:ring-emerald-400 outline-none text-xs">' +
-                            '<button type="button" onclick="sendCheerWithMsg(\'' + safeUid + '\',\'' + safeNameAttr + '\',\'' + cheerMsgId + '\',\'💌\')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition active:scale-95 shrink-0">ส่ง</button>' +
-                        '</div>' +
-                        '<div class="flex gap-1.5">' +
-                            '<button type="button" onclick="sendCheerWithMsg(\'' + safeUid + '\',\'' + safeNameAttr + '\',\'' + cheerMsgId + '\',\'🔥\')" class="flex-1 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-100 text-sm transition active:scale-95">🔥</button>' +
-                            '<button type="button" onclick="sendCheerWithMsg(\'' + safeUid + '\',\'' + safeNameAttr + '\',\'' + cheerMsgId + '\',\'💪\')" class="flex-1 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-100 text-sm transition active:scale-95">💪</button>' +
-                            '<button type="button" onclick="sendCheerWithMsg(\'' + safeUid + '\',\'' + safeNameAttr + '\',\'' + cheerMsgId + '\',\'🌟\')" class="flex-1 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-100 text-sm transition active:scale-95">🌟</button>' +
-                            '<button type="button" onclick="sendCheerWithMsg(\'' + safeUid + '\',\'' + safeNameAttr + '\',\'' + cheerMsgId + '\',\'☕\')" class="flex-1 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-100 text-sm transition active:scale-95">☕</button>' +
-                        '</div>' +
-                    '</div>'
-                );
-
-                return '<div class="rounded-2xl border ' + cardCls + ' p-4 space-y-3">' +
-                    '<div class="flex items-start justify-between gap-2">' +
-                        '<div class="flex items-center gap-2.5">' +
-                            '<span class="text-2xl">' + getDeptIcon(f.deptKey) + '</span>' +
-                            '<div>' +
-                                '<div class="font-bold text-slate-900 text-sm">' + escapeHtml(f.name) + meTag + '</div>' +
-                                '<div class="text-xs text-slate-500">' + escapeHtml(f.position) + '</div>' +
-                                '<div class="text-[11px] text-slate-400">' + escapeHtml(f.hotel) + '</div>' +
-                            '</div>' +
-                        '</div>' +
-                        '<span class="text-lg font-extrabold text-emerald-600">' + (f.pctAll || 0) + '%</span>' +
-                    '</div>' +
-                    '<div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">' +
-                        '<div class="h-full bg-emerald-500 rounded-full" style="width: ' + (f.pctAll || 0) + '%"></div>' +
-                    '</div>' +
-                    '<div class="flex justify-between text-xs text-slate-600">' +
-                        '<span>เข้างาน <b>' + (f.worked || 0) + '</b> วัน</span>' +
-                        '<span>เหลือ <b>' + (f.remain || 0) + '</b> วัน</span>' +
-                        '<span><b>' + (f.hours || 0) + '</b> ชม.</span>' +
-                    '</div>' +
-                    cheerControls +
-                '</div>';
-            }).join('');
-        }
-
-        function renderCheers() {
-            var box = document.getElementById('cheersInbox');
-            if (!currentUser) return;
-            var allCheers = readJSON(STORAGE_CHEERS, []);
-            var mine = allCheers.filter(function(c) {
-                return c.toUid === currentUser.uid;
-            }).sort(function(a, b) {
-                return (b.createdAt || 0) - (a.createdAt || 0);
-            }).slice(0, 15);
-
-            if (!mine.length) {
-                box.innerHTML = '<p class="text-sm text-slate-400">ยังไม่มีกำลังใจเข้ามา ส่งกำลังใจให้เพื่อนก่อนเลย!</p>';
-                return;
-            }
-            box.innerHTML = mine.map(function(c) {
-                var msgHtml = c.message
-                    ? '<div class="text-xs text-slate-600 mt-0.5">"' + escapeHtml(c.message) + '"</div>'
-                    : '';
-                return '<div class="flex items-center justify-between gap-2 bg-amber-50 border border-amber-100 rounded-xl px-3.5 py-2 text-sm">' +
-                    '<div><span><b class="text-amber-900">' + escapeHtml(c.fromName) + '</b> ส่งกำลังใจให้คุณ</span>' + msgHtml + '</div>' +
-                    '<span class="text-xl shrink-0">' + escapeHtml(c.emoji) + '</span>' +
-                    '</div>';
-            }).join('');
-        }
-
-        function sendCheerWithMsg(toUid, toName, inputId, emoji) {
-            var inputEl = document.getElementById(inputId);
-            var msg = inputEl ? inputEl.value.trim() : '';
-            if (emoji === '💌' && !msg) {
-                showToast('กรุณาพิมพ์ข้อความให้กำลังใจก่อนกดส่งนะครับ');
-                return;
-            }
-            sendCheer(toUid, toName, emoji, msg);
-            if (inputEl) inputEl.value = '';
-        }
-
-        function sendCheer(toUid, toName, emoji, message) {
-            if (!currentUser) return;
-            var allCheers = readJSON(STORAGE_CHEERS, []);
-            allCheers.push({
-                fromUid: currentUser.uid,
-                fromName: userProfile.name,
-                toUid: toUid,
-                emoji: emoji,
-                message: message || '',
-                createdAt: Date.now()
-            });
-            if (allCheers.length > 200) {
-                allCheers = allCheers.slice(allCheers.length - 200);
-            }
-            writeJSON(STORAGE_CHEERS, allCheers);
-            pushToCloud();
-            showToast('ส่งกำลังใจ ' + emoji + ' ให้ ' + toName + ' เรียบร้อย!');
+            closeRosterModal();
+            fireConfetti();
+            showToast('นำเข้าตารางเวรเรียบร้อย ' + imported + ' วัน!');
         }
 
         // ==================== BOOTSTRAP ====================
