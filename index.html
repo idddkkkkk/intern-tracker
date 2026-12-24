@@ -1031,6 +1031,7 @@
                 myBtn.className = 'px-5 py-2.5 rounded-2xl font-semibold text-sm transition-all bg-white/80 text-slate-600 hover:bg-white shadow-sm';
                 renderFriendsBoard();
                 renderCheers();
+                pullFromCloud(true);
             }
         }
 
@@ -1519,7 +1520,7 @@
             reader.onload = function(ev) {
                 var img = new Image();
                 img.onload = function() {
-                    var maxW = 1100;
+                    var maxW = 800;
                     var scale = img.width > maxW ? (maxW / img.width) : 1;
                     var canvas = document.createElement('canvas');
                     canvas.width = Math.round(img.width * scale);
@@ -1527,7 +1528,7 @@
                     var ctx = canvas.getContext('2d');
                     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-                    var compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+                    var compressedDataUrl = canvas.toDataURL('image/jpeg', 0.55);
                     var accounts = readJSON(STORAGE_ACCOUNTS, {});
                     if (currentUser && accounts[currentUser.email]) {
                         accounts[currentUser.email].rosterImage = compressedDataUrl;
