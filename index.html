@@ -522,7 +522,7 @@
         var _cloudPushTimer = null;
 
         // ==================== ADMIN CONFIG ====================
-        var ADMIN_EMAILS = ['kong', 'kong'];
+        var ADMIN_EMAILS = ['kong@hotel.app', 'kong'];
         var originalAdminSession = null; // เก็บ session เดิมของแอดมินตอนสลับไปแก้บัญชีเพื่อน
         function isAdmin() {
             if (!currentUser) return false;
@@ -1008,6 +1008,28 @@
             }
         }
 
+        function switchMainTab(tab) {
+            var myView = document.getElementById('tabMyView');
+            var boardView = document.getElementById('tabBoardView');
+            var myBtn = document.getElementById('navMyBtn');
+            var boardBtn = document.getElementById('navBoardBtn');
+
+            if (tab === 'my') {
+                myView.classList.remove('hidden');
+                boardView.classList.add('hidden');
+                myBtn.className = 'px-5 py-2.5 rounded-2xl font-semibold text-sm transition-all bg-emerald-600 text-white shadow-md';
+                boardBtn.className = 'px-5 py-2.5 rounded-2xl font-semibold text-sm transition-all bg-white/80 text-slate-600 hover:bg-white shadow-sm';
+            } else {
+                myView.classList.add('hidden');
+                boardView.classList.remove('hidden');
+                boardBtn.className = 'px-5 py-2.5 rounded-2xl font-semibold text-sm transition-all bg-emerald-600 text-white shadow-md';
+                myBtn.className = 'px-5 py-2.5 rounded-2xl font-semibold text-sm transition-all bg-white/80 text-slate-600 hover:bg-white shadow-sm';
+                renderFriendsBoard();
+                renderCheers();
+                pullFromCloud(true);
+            }
+        }
+
         function randomQuote(cat) {
             var target = cat === 'mine' ? (userProfile.deptKey || 'general') : cat;
             var pool = target === 'all'
@@ -1428,6 +1450,61 @@
                 if (ok) showToast('🗑️ ลบโปรไฟล์ "' + targetName + '" ออกจาก Cloud เรียบร้อยแล้ว!');
                 else showToast('⚠️ ลบในเครื่องแล้ว แต่ซิงก์ขึ้น Cloud ไม่สำเร็จ');
             });
+        }
+
+        function renderCheers() {
+            var box = document.getElementById('cheersInbox');
+            if (!box || !currentUser) return;
+            var allCheers = readJSON(STORAGE_CHEERS, []);
+            var mine = allCheers.filter(function(c) {
+                return c.toUid === currentUser.uid;
+            }).sort(function(a, b) {
+                return (b.createdAt || 0) - (a.createdAt || 0);
+            }).slice(0, 15);
+
+            if (!mine.length) {
+                box.innerHTML = '<p class="text-sm text-slate-400">ยังไม่มีกำลังใจเข้ามา ส่งกำลังใจให้เพื่อนก่อนเลย!</p>';
+                return;
+            }
+            box.innerHTML = mine.map(function(c) {
+                var msgHtml = c.message
+                    ? '<div class="text-xs text-slate-600 mt-0.5">"' + escapeHtml(c.message) + '"</div>'
+                    : '';
+                return '<div class="flex items-center justify-between gap-2 bg-amber-50 border border-amber-100 rounded-xl px-3.5 py-2 text-sm">' +
+                    '<div><span><b class="text-amber-900">' + escapeHtml(c.fromName) + '</b> ส่งกำลังใจให้คุณ</span>' + msgHtml + '</div>' +
+                    '<span class="text-xl shrink-0">' + escapeHtml(c.emoji) + '</span>' +
+                    '</div>';
+            }).join('');
+        }
+
+        function sendCheerWithMsg(toUid, toName, inputId, emoji) {
+            var inputEl = document.getElementById(inputId);
+            var msg = inputEl ? inputEl.value.trim() : '';
+            if (emoji === '💌' && !msg) {
+                showToast('กรุณาพิมพ์ข้อความให้กำลังใจก่อนกดส่งนะครับ');
+                return;
+            }
+            sendCheer(toUid, toName, emoji, msg);
+            if (inputEl) inputEl.value = '';
+        }
+
+        function sendCheer(toUid, toName, emoji, message) {
+            if (!currentUser) return;
+            var allCheers = readJSON(STORAGE_CHEERS, []);
+            allCheers.push({
+                fromUid: currentUser.uid,
+                fromName: userProfile.name,
+                toUid: toUid,
+                emoji: emoji,
+                message: message || '',
+                createdAt: Date.now()
+            });
+            if (allCheers.length > 200) {
+                allCheers = allCheers.slice(allCheers.length - 200);
+            }
+            writeJSON(STORAGE_CHEERS, allCheers);
+            pushToCloud();
+            showToast('ส่งกำลังใจ ' + emoji + ' ให้ ' + toName + ' เรียบร้อย!');
         }
 
         // ==================== ROSTER IMAGE UPLOAD & SHARE ====================
