@@ -1265,6 +1265,236 @@
             if (startVal > endVal) {
                 showToast('วันเริ่มต้องไม่เกินวันจบครับ');
                 return;
+            }
+            userProfile.name = document.getElementById('profName').value.trim() || userProfile.name;
+            userProfile.hotel = document.getElementById('profHotel').value.trim() || userProfile.hotel;
+            userProfile.offPerMonth = Math.max(0, Number(document.getElementById('profOffPerMonth').value) || 0);
+            userProfile.maxReq = Math.max(0, Number(document.getElementById('profMaxReq').value) || 0);
+            userProfile.startDate = startVal;
+            userProfile.endDate = endVal;
+            closeProfileModal();
+            saveUserData();
+            updateHeader();
+            buildMonthTabs();
+            renderCalendar();
+            renderStats();
+            renderFriendsBoard();
+            showToast('อัปเดตโปรไฟล์เรียบร้อย!');
+        }
+
+        function importOldTrackerData() {
+            var OLD_KEY = 'commis_chef_intern_tracker_v1';
+            var raw = null;
+            try {
+                raw = localStorage.getItem(OLD_KEY);
+            } catch (e) {}
+
+            if (!raw) {
+                showToast('ไม่พบข้อมูลเก่าในเบราว์เซอร์นี้ (หากอยู่คนละไฟล์/โดเมน ข้อมูลจะไม่แชร์กันครับ)');
+                return;
+            }
+
+            try {
+                var parsed = JSON.parse(raw);
+                var oldDays = (parsed && parsed.days) ? parsed.days : {};
+                var count = 0;
+
+                for (var dateStr in oldDays) {
+                    if (!oldDays.hasOwnProperty(dateStr)) continue;
+                    var info = oldDays[dateStr];
+                    if (!info) continue;
+
+                    var mappedStatus = '';
+                    if (info.status === 'worked') mappedStatus = 'work';
+                    else if (info.status === 'off') mappedStatus = 'off';
+                    else if (info.status === 'request') mappedStatus = 'request';
+
+                    var note = (info.note || '').trim();
+                    if (!mappedStatus && !note) continue;
+
+                    var cur = entries[dateStr] || {};
+                    entries[dateStr] = {
+                        status: cur.status || mappedStatus,
+                        timeIn: cur.timeIn || '',
+                        timeOut: cur.timeOut || '',
+                        note: cur.note || note
+                    };
+                    count++;
+                }
+
+                saveUserData();
+                renderCalendar();
+                renderStats();
+                renderFriendsBoard();
+                closeProfileModal();
+                if (count > 0) {
+                    fireConfetti();
+                    showToast('นำเข้าข้อมูลเก่าเรียบร้อย ' + count + ' วัน!');
+                } else {
+                    showToast('พบข้อมูลเก่าแต่ยังไม่มีวันที่ติ๊กไว้ครับ');
+                }
+            } catch (e) {
+                showToast('ไม่สามารถอ่านข้อมูลเก่าได้ครับ');
+            }
+        }
+
+        // ==================== FRIENDS BOARD ====================
+        function buildFriendsList() {
+            var list = [];
+            var accounts = readJSON(STORAGE_ACCOUNTS, {});
+
+            for (var email in accounts) {
+                if (!accounts.hasOwnProperty(email)) continue;
+                var acc = accounts[email];
+                if (!acc || !acc.profile) continue;
+                var st = computeStats(acc.profile, acc.entries || {});
+                list.push({
+                    uid: acc.uid,
+                    name: acc.profile.name,
+                    deptKey: acc.profile.deptKey,
+                    position: acc.profile.position,
+                    hotel: acc.profile.hotel,
+                    worked: st.worked,
+                    pctAll: st.pctAll,
+                    remain: st.calRemain,
+                    realRemain: st.realRemain,
+                    hours: st.hours
+                });
+            }
+
+            list.sort(function(a, b) {
+                return (b.pctAll || 0) - (a.pctAll || 0);
+            });
+            return list;
+        }
+
+        function renderFriendsBoard() {
+            var allList = buildFriendsList();
+            var searchEl = document.getElementById('friendSearchInput');
+            var query = searchEl ? searchEl.value.trim().toLowerCase() : '';
+
+            var list = allList.filter(function(f) {
+                if (!query) return true;
+                var hay = ((f.name || '') + ' ' + (f.position || '') + ' ' + (f.hotel || '')).toLowerCase();
+                return hay.indexOf(query) !== -1;
+            });
+
+            document.getElementById('friendsCount').textContent = list.length + ' คน';
+            var grid = document.getElementById('friendsGrid');
+
+            if (!list.length) {
+                grid.innerHTML = '<div class="col-span-full text-center py-8 text-sm text-slate-400">' +
+                    (query ? 'ไม่พบเพื่อนที่ตรงกับ "' + escapeHtml(query) + '"' : 'ยังไม่มีเพื่อนในระบบ ชวนเพื่อนมาสมัครสมาชิกได้เลย!') +
+                    '</div>';
+                return;
+            }
+
+            grid.innerHTML = list.map(function(f) {
+                var isMe = currentUser && f.uid === currentUser.uid;
+                var cardCls = isMe ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200 bg-white';
+                var meTag = isMe ? ' <span class="text-xs text-emerald-600">(คุณ)</span>' : '';
+                var safeUid = escapeHtml(f.uid);
+                var safeNameAttr = escapeHtml(f.name).replace(/'/g, '');
+                var cheerMsgId = 'cheerMsg_' + safeUid.replace(/[^a-zA-Z0-9_-]/g, '');
+
+                var cheerControls = isMe ? '' : (
+                    '<div class="space-y-2 pt-2 border-t border-slate-100">' +
+                        '<div class="flex gap-1.5">' +
+                            '<input type="text" id="' + cheerMsgId + '" placeholder="พิมพ์ข้อความให้กำลังใจ..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-200 focus:ring-2 focus:ring-emerald-400 outline-none text-xs">' +
+                            '<button type="button" onclick="sendCheerWithMsg(\'' + safeUid + '\',\'' + safeNameAttr + '\',\'' + cheerMsgId + '\',\'💌\')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition active:scale-95 shrink-0">ส่ง</button>' +
+                        '</div>' +
+                        '<div class="flex gap-1.5">' +
+                            '<button type="button" onclick="sendCheerWithMsg(\'' + safeUid + '\',\'' + safeNameAttr + '\',\'' + cheerMsgId + '\',\'🔥\')" class="flex-1 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-100 text-sm transition active:scale-95">🔥</button>' +
+                            '<button type="button" onclick="sendCheerWithMsg(\'' + safeUid + '\',\'' + safeNameAttr + '\',\'' + cheerMsgId + '\',\'💪\')" class="flex-1 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-100 text-sm transition active:scale-95">💪</button>' +
+                            '<button type="button" onclick="sendCheerWithMsg(\'' + safeUid + '\',\'' + safeNameAttr + '\',\'' + cheerMsgId + '\',\'🌟\')" class="flex-1 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-100 text-sm transition active:scale-95">🌟</button>' +
+                            '<button type="button" onclick="sendCheerWithMsg(\'' + safeUid + '\',\'' + safeNameAttr + '\',\'' + cheerMsgId + '\',\'☕\')" class="flex-1 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-100 text-sm transition active:scale-95">☕</button>' +
+                        '</div>' +
+                    '</div>'
+                );
+
+                return '<div class="rounded-2xl border ' + cardCls + ' p-4 space-y-3">' +
+                    '<div class="flex items-start justify-between gap-2">' +
+                        '<div class="flex items-center gap-2.5">' +
+                            '<span class="text-2xl">' + getDeptIcon(f.deptKey) + '</span>' +
+                            '<div>' +
+                                '<div class="font-bold text-slate-900 text-sm">' + escapeHtml(f.name) + meTag + '</div>' +
+                                '<div class="text-xs text-slate-500">' + escapeHtml(f.position) + '</div>' +
+                                '<div class="text-[11px] text-slate-400">' + escapeHtml(f.hotel) + '</div>' +
+                            '</div>' +
+                        '</div>' +
+                        '<span class="text-lg font-extrabold text-emerald-600">' + (f.pctAll || 0) + '%</span>' +
+                    '</div>' +
+                    '<div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">' +
+                        '<div class="h-full bg-emerald-500 rounded-full" style="width: ' + (f.pctAll || 0) + '%"></div>' +
+                    '</div>' +
+                    '<div class="flex justify-between text-xs text-slate-600">' +
+                        '<span>เข้างาน <b>' + (f.worked || 0) + '</b> วัน</span>' +
+                        '<span>ปฏิทินเหลือ <b>' + (f.remain || 0) + '</b> วัน</span>' +
+                        '<span><b>' + (f.hours || 0) + '</b> ชม.</span>' +
+                    '</div>' +
+                    '<div class="text-[11px] text-emerald-700 font-semibold bg-emerald-50/70 px-2.5 py-1 rounded-lg text-center">' +
+                        'ทำงานจริงเหลือประมาณ <b>' + (f.realRemain || 0) + '</b> วัน' +
+                    '</div>' +
+                    cheerControls +
+                '</div>';
+            }).join('');
+        }
+
+        function renderCheers() {
+            var box = document.getElementById('cheersInbox');
+            if (!currentUser) return;
+            var allCheers = readJSON(STORAGE_CHEERS, []);
+            var mine = allCheers.filter(function(c) {
+                return c.toUid === currentUser.uid;
+            }).sort(function(a, b) {
+                return (b.createdAt || 0) - (a.createdAt || 0);
+            }).slice(0, 15);
+
+            if (!mine.length) {
+                box.innerHTML = '<p class="text-sm text-slate-400">ยังไม่มีกำลังใจเข้ามา ส่งกำลังใจให้เพื่อนก่อนเลย!</p>';
+                return;
+            }
+            box.innerHTML = mine.map(function(c) {
+                var msgHtml = c.message
+                    ? '<div class="text-xs text-slate-600 mt-0.5">"' + escapeHtml(c.message) + '"</div>'
+                    : '';
+                return '<div class="flex items-center justify-between gap-2 bg-amber-50 border border-amber-100 rounded-xl px-3.5 py-2 text-sm">' +
+                    '<div><span><b class="text-amber-900">' + escapeHtml(c.fromName) + '</b> ส่งกำลังใจให้คุณ</span>' + msgHtml + '</div>' +
+                    '<span class="text-xl shrink-0">' + escapeHtml(c.emoji) + '</span>' +
+                    '</div>';
+            }).join('');
+        }
+
+        function sendCheerWithMsg(toUid, toName, inputId, emoji) {
+            var inputEl = document.getElementById(inputId);
+            var msg = inputEl ? inputEl.value.trim() : '';
+            if (emoji === '💌' && !msg) {
+                showToast('กรุณาพิมพ์ข้อความให้กำลังใจก่อนกดส่งนะครับ');
+                return;
+            }
+            sendCheer(toUid, toName, emoji, msg);
+            if (inputEl) inputEl.value = '';
+        }
+
+        function sendCheer(toUid, toName, emoji, message) {
+            if (!currentUser) return;
+            var allCheers = readJSON(STORAGE_CHEERS, []);
+            allCheers.push({
+                fromUid: currentUser.uid,
+                fromName: userProfile.name,
+                toUid: toUid,
+                emoji: emoji,
+                message: message || '',
+                createdAt: Date.now()
+            });
+            if (allCheers.length > 200) {
+                allCheers = allCheers.slice(allCheers.length - 200);
+            }
+            writeJSON(STORAGE_CHEERS, allCheers);
+            pushToCloud();
+            showToast('ส่งกำลังใจ ' + emoji + ' ให้ ' + toName + ' เรียบร้อย!');
+        }
+
         // ==================== ROSTER UPLOAD (EXCEL & IMAGE) ====================
         var parsedRoster = null; // { dates: ['21','22',...], staff: [{ name, position, shifts: ['06','DO',...] }] }
 
