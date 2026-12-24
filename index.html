@@ -498,7 +498,7 @@
 
         // ==================== CLOUD SYNC FUNCTIONS ====================
         function pullFromCloud(silent) {
-            fetch(JSONBIN_URL + '/latest', {
+            return fetch(JSONBIN_URL + '/latest', {
                 headers: { 'X-Master-Key': JSONBIN_MASTER_KEY }
             })
             .then(function(res) {
@@ -507,14 +507,24 @@
             })
             .then(function(data) {
                 var record = data.record || {};
-                if (record.accounts && typeof record.accounts === 'object') {
-                    writeJSON(STORAGE_ACCOUNTS, record.accounts);
+                var cloudAccounts = (record.accounts && typeof record.accounts === 'object') ? record.accounts : {};
+                var cloudCheers = Array.isArray(record.cheers) ? record.cheers : [];
+
+                // รวมข้อมูลในเครื่องกับ Cloud (ไม่ให้บัญชีที่ยังไม่ได้อัปโหลดหาย)
+                var localAccounts = readJSON(STORAGE_ACCOUNTS, {});
+                var mergedAccounts = Object.assign({}, localAccounts, cloudAccounts);
+                var needPushBack = false;
+                for (var lk in localAccounts) {
+                    if (localAccounts.hasOwnProperty(lk) && !cloudAccounts[lk]) {
+                        needPushBack = true;
+                    }
                 }
-                if (Array.isArray(record.cheers)) {
-                    writeJSON(STORAGE_CHEERS, record.cheers);
-                }
+
+                writeJSON(STORAGE_ACCOUNTS, mergedAccounts);
+                writeJSON(STORAGE_CHEERS, cloudCheers.length ? cloudCheers : readJSON(STORAGE_CHEERS, []));
+
                 if (currentUser) {
-                    var acc = (record.accounts || {})[currentUser.email];
+                    var acc = mergedAccounts[currentUser.email];
                     if (acc) {
                         userProfile = Object.assign({}, userProfile, acc.profile || {});
                         entries = acc.entries || {};
@@ -525,11 +535,17 @@
                     renderFriendsBoard();
                     renderCheers();
                 }
+
+                if (needPushBack) {
+                    pushToCloud();
+                }
                 if (!silent) showToast('ซิงก์ข้อมูลล่าสุดจาก Cloud เรียบร้อยแล้ว!');
+                return mergedAccounts;
             })
             .catch(function(err) {
                 console.warn('Cloud pull error:', err);
                 if (!silent) showToast('ไม่สามารถดึงข้อมูลจาก Cloud ได้ ใช้ข้อมูลในเครื่องแทนครับ');
+                return readJSON(STORAGE_ACCOUNTS, {});
             });
         }
 
@@ -719,18 +735,24 @@
             var rawId = document.getElementById('loginIdentifier').value;
             var password = document.getElementById('loginPassword').value;
             var email = normalizeEmail(rawId);
+            var btn = document.getElementById('loginSubmitBtn');
+            var origText = btn ? btn.textContent : 'เข้าสู่ระบบ';
+            if (btn) { btn.disabled = true; btn.textContent = 'กำลังเช็กข้อมูลจาก Cloud...'; }
 
-            var accounts = readJSON(STORAGE_ACCOUNTS, {});
-            var acc = accounts[email];
-            if (acc && acc.password === password) {
-                currentUser = { uid: acc.uid, email: email };
-                userProfile = Object.assign({}, userProfile, acc.profile || {});
-                entries = acc.entries || {};
-                writeJSON(STORAGE_SESSION, { uid: acc.uid, email: email });
-                enterApp();
-            } else {
-                showAuthAlert('ไม่พบบัญชีหรือรหัสผ่านไม่ถูกต้อง (กดแท็บ "สมัครสมาชิกใหม่" เพื่อเริ่มต้นได้เลยครับ)');
-            }
+            pullFromCloud(true).then(function(accounts) {
+                if (btn) { btn.disabled = false; btn.textContent = origText; }
+                var acc = accounts[email];
+                if (acc && acc.password === password) {
+                    currentUser = { uid: acc.uid, email: email };
+                    userProfile = Object.assign({}, userProfile, acc.profile || {});
+                    entries = acc.entries || {};
+                    writeJSON(STORAGE_SESSION, { uid: acc.uid, email: email });
+                    enterApp();
+                } else {
+                    showAuthAlert('ไม่พบบัญชีหรือรหัสผ่านไม่ถูกต้อง (กดแท็บ "สมัครสมาชิกใหม่" เพื่อเริ่มต้นได้เลยครับ)');
+                }
+            });
+        }
         }
 
         function handleSignup(e) {
