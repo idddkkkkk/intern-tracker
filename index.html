@@ -17,7 +17,7 @@
                     }
                 }
             }
-        }
+        };
     </script>
     <style>
         body {
@@ -64,15 +64,15 @@
                     🏨
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">สู้ๆ นะชาวโรงแรม!</h1>
-                <p class="text-slate-500 text-sm mt-1">บันทึกฝึกงาน นับถอยหลัง & บอร์ดกำลังใจเพื่อนร่วมสายงาน</p>
+                <p class="text-slate-500 text-sm mt-1">บันทึกฝึกงาน นับถอยหลัง &amp; บอร์ดกำลังใจเพื่อนร่วมสายงาน</p>
             </div>
 
             <!-- Tabs -->
             <div class="flex bg-slate-100 p-1 rounded-2xl mb-5">
-                <button id="tabLoginBtn" onclick="switchAuthTab('login')" class="flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all bg-white text-emerald-700 shadow-sm">
+                <button type="button" id="tabLoginBtn" onclick="switchAuthTab('login')" class="flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all bg-white text-emerald-700 shadow-sm">
                     เข้าสู่ระบบ
                 </button>
-                <button id="tabSignupBtn" onclick="switchAuthTab('signup')" class="flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-500 hover:text-slate-700">
+                <button type="button" id="tabSignupBtn" onclick="switchAuthTab('signup')" class="flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-500 hover:text-slate-700">
                     สมัครสมาชิกใหม่
                 </button>
             </div>
@@ -125,7 +125,7 @@
                             <option value="front|Telephone Operator">Telephone Operator</option>
                             <option value="front|Guest Relations Officer (GRO)">Guest Relations Officer (GRO)</option>
                         </optgroup>
-                        <optgroup label="🍽️ F&B Service (อาหารและเครื่องดื่ม)">
+                        <optgroup label="🍽️ F&amp;B Service (อาหารและเครื่องดื่ม)">
                             <option value="fb|Waiter / Waitress">Waiter / Waitress (พนักงานเสิร์ฟ)</option>
                             <option value="fb|Bartender / Barista">Bartender / Barista</option>
                             <option value="fb|Host / Hostess">Host / Hostess (ต้อนรับห้องอาหาร)</option>
@@ -136,7 +136,7 @@
                             <option value="kitchen|Commis Chef III">Commis Chef III (ผู้ช่วยเชฟ)</option>
                             <option value="kitchen|Hot Kitchen Trainee">Hot Kitchen Trainee (ครัวร้อน)</option>
                             <option value="kitchen|Cold Kitchen / Garde Manger">Cold Kitchen / Garde Manger (ครัวเย็น)</option>
-                            <option value="kitchen|Pastry & Bakery Chef">Pastry & Bakery Chef (เบเกอรี่/ขนมหวาน)</option>
+                            <option value="kitchen|Pastry &amp; Bakery Chef">Pastry &amp; Bakery Chef (เบเกอรี่/ขนมหวาน)</option>
                             <option value="kitchen|Butcher Trainee">Butcher Trainee (เตรียมเนื้อ)</option>
                             <option value="kitchen|Steward / Kitchen Helper">Steward / Kitchen Helper</option>
                         </optgroup>
@@ -146,15 +146,15 @@
                             <option value="hk|Laundry Attendant">Laundry Attendant (ซักรีด)</option>
                             <option value="hk|Housekeeping Coordinator">Housekeeping Coordinator</option>
                         </optgroup>
-                        <optgroup label="💼 Sales, Events & Admin">
-                            <option value="general|Sales & Marketing Trainee">Sales & Marketing Trainee</option>
-                            <option value="general|Event & Catering Coordinator">Event & Catering Coordinator</option>
+                        <optgroup label="💼 Sales, Events &amp; Admin">
+                            <option value="general|Sales &amp; Marketing Trainee">Sales &amp; Marketing Trainee</option>
+                            <option value="general|Event &amp; Catering Coordinator">Event &amp; Catering Coordinator</option>
                             <option value="general|HR / Training Trainee">HR / Training Trainee</option>
                             <option value="general|Accounting / Finance Trainee">Accounting / Finance Trainee</option>
                             <option value="general|Purchasing / Store Trainee">Purchasing / Store Trainee</option>
                             <option value="general|Engineering / Maintenance">Engineering / Maintenance (ช่างซ่อมบำรุง)</option>
                         </optgroup>
-                        <optgroup label="🧘 Spa & Wellness">
+                        <optgroup label="🧘 Spa &amp; Wellness">
                             <option value="general|Spa Receptionist">Spa Receptionist</option>
                             <option value="general|Spa Therapist Trainee">Spa Therapist Trainee</option>
                             <option value="general|Fitness / Pool Attendant">Fitness / Pool Attendant</option>
@@ -190,6 +190,11 @@
                     สมัครสมาชิกและเริ่มบันทึก
                 </button>
             </form>
+
+            <!-- Quick Sync Hint -->
+            <div class="mt-5 pt-4 border-t border-slate-100 text-center">
+                <p class="text-xs text-emerald-600 font-medium">☁️ เชื่อมต่อ Cloud (JSONBin.io) ซิงก์ข้อมูลข้ามเครื่องอัตโนมัติ</p>
+            </div>
         </div>
     </div>
 
@@ -210,10 +215,13 @@
                 </div>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <button onclick="openProfileModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition">
+                <button type="button" onclick="pullFromCloud(false)" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-sm font-medium transition">
+                    🔄 ซิงก์ข้อมูล
+                </button>
+                <button type="button" onclick="openProfileModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition">
                     ⚙️ โปรไฟล์
                 </button>
-                <button onclick="handleLogout()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-sm font-medium transition">
+                <button type="button" onclick="handleLogout()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-sm font-medium transition">
                     ออกจากระบบ
                 </button>
             </div>
@@ -221,10 +229,10 @@
 
         <!-- Main Nav Tabs -->
         <div class="flex gap-2 mb-5">
-            <button id="navMyBtn" onclick="switchMainTab('my')" class="px-5 py-2.5 rounded-2xl font-semibold text-sm transition-all bg-emerald-600 text-white shadow-md">
+            <button type="button" id="navMyBtn" onclick="switchMainTab('my')" class="px-5 py-2.5 rounded-2xl font-semibold text-sm transition-all bg-emerald-600 text-white shadow-md">
                 📅 บันทึกของฉัน
             </button>
-            <button id="navBoardBtn" onclick="switchMainTab('board')" class="px-5 py-2.5 rounded-2xl font-semibold text-sm transition-all bg-white/80 text-slate-600 hover:bg-white shadow-sm">
+            <button type="button" id="navBoardBtn" onclick="switchMainTab('board')" class="px-5 py-2.5 rounded-2xl font-semibold text-sm transition-all bg-white/80 text-slate-600 hover:bg-white shadow-sm">
                 👥 บอร์ดเพื่อน
             </button>
         </div>
@@ -251,7 +259,7 @@
                 <div>
                     <div class="flex justify-between items-end mb-1.5">
                         <div>
-                            <div class="text-sm font-semibold text-slate-700">ความคืบหน้าเข้างานจริง (หักวันหยุดประจำ & ขอหยุด)</div>
+                            <div class="text-sm font-semibold text-slate-700">ความคืบหน้าเข้างานจริง (หักวันหยุดประจำ &amp; ขอหยุด)</div>
                             <div class="text-xs text-slate-500" id="workDaysText">0 จาก 112 วัน</div>
                         </div>
                         <div class="text-2xl font-extrabold text-amber-600" id="workDaysPct">0.0%</div>
@@ -268,10 +276,10 @@
                         <span id="quoteDisplay" class="text-sm font-medium text-amber-900">สู้ๆ นะ! กดปุ่มสุ่มกำลังใจด้านข้างเพื่อเติมพลังได้เลย</span>
                     </div>
                     <div class="flex flex-wrap gap-2">
-                        <button onclick="quickCheckInToday()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition active:scale-95">
+                        <button type="button" onclick="quickCheckInToday()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition active:scale-95">
                             ✅ ติ๊กวันนี้
                         </button>
-                        <button onclick="randomQuote('mine')" class="px-3.5 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-sm font-semibold transition">
+                        <button type="button" onclick="randomQuote('mine')" class="px-3.5 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-sm font-semibold transition">
                             🎲 กำลังใจสายฉัน
                         </button>
                     </div>
@@ -280,12 +288,12 @@
                 <!-- Filter pills for quotes -->
                 <div class="flex flex-wrap gap-1.5 pt-1">
                     <span class="text-xs text-slate-400 self-center mr-1">สุ่มตามแผนก:</span>
-                    <button onclick="randomQuote('all')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700">✨ สุ่มรวม</button>
-                    <button onclick="randomQuote('front')" class="px-2.5 py-1 rounded-full bg-sky-50 hover:bg-sky-100 text-xs font-medium text-sky-700">🛎️ ฟร้อน</button>
-                    <button onclick="randomQuote('kitchen')" class="px-2.5 py-1 rounded-full bg-orange-50 hover:bg-orange-100 text-xs font-medium text-orange-700">👨‍🍳 ครัว</button>
-                    <button onclick="randomQuote('fb')" class="px-2.5 py-1 rounded-full bg-purple-50 hover:bg-purple-100 text-xs font-medium text-purple-700">🍽️ F&B</button>
-                    <button onclick="randomQuote('hk')" class="px-2.5 py-1 rounded-full bg-teal-50 hover:bg-teal-100 text-xs font-medium text-teal-700">🛏️ แม่บ้าน</button>
-                    <button onclick="randomQuote('general')" class="px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-xs font-medium text-rose-700">💪 ทั่วไป</button>
+                    <button type="button" onclick="randomQuote('all')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700 transition">✨ สุ่มรวม</button>
+                    <button type="button" onclick="randomQuote('front')" class="px-2.5 py-1 rounded-full bg-sky-50 hover:bg-sky-100 text-xs font-medium text-sky-700 transition">🛎️ ฟร้อน</button>
+                    <button type="button" onclick="randomQuote('kitchen')" class="px-2.5 py-1 rounded-full bg-orange-50 hover:bg-orange-100 text-xs font-medium text-orange-700 transition">👨‍🍳 ครัว</button>
+                    <button type="button" onclick="randomQuote('fb')" class="px-2.5 py-1 rounded-full bg-purple-50 hover:bg-purple-100 text-xs font-medium text-purple-700 transition">🍽️ F&amp;B</button>
+                    <button type="button" onclick="randomQuote('hk')" class="px-2.5 py-1 rounded-full bg-teal-50 hover:bg-teal-100 text-xs font-medium text-teal-700 transition">🛏️ แม่บ้าน</button>
+                    <button type="button" onclick="randomQuote('general')" class="px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-xs font-medium text-rose-700 transition">💪 ทั่วไป</button>
                 </div>
             </div>
 
@@ -306,8 +314,8 @@
                     <div class="text-2xl sm:text-3xl font-extrabold text-emerald-700"><span id="kpiRealRemain">0</span> <span class="text-sm font-semibold text-emerald-600">วัน</span></div>
                     <div class="text-xs text-emerald-700/80 mt-1" id="kpiOffSub">หักวันหยุดเดือนละ 8 วัน</div>
                 </div>
-                <div class="glass-card rounded-3xl p-4 sm:p-5">
-                    <div class="text-xs font-medium text-slate-500 mb-1">ขอวันหยุดเพิ่ม (Request)</div>
+                <div class="glass-card rounded-3xl p-4 sm:p-5" id="kpiReqCard">
+                    <div class="text-xs font-medium text-slate-500 mb-1">ขอวันหยุดเพิ่ม (Request Off)</div>
                     <div class="text-2xl sm:text-3xl font-extrabold text-amber-600"><span id="kpiReqUsed">0</span> <span class="text-sm font-semibold text-slate-400">/ <span id="kpiReqMax">5</span> วัน</span></div>
                     <div class="text-xs text-amber-700 mt-1" id="kpiReqRemain">คงเหลือ 5 วัน</div>
                 </div>
@@ -349,9 +357,14 @@
 
             <!-- Friends List -->
             <div class="glass-card rounded-3xl p-5">
-                <div class="flex items-center justify-between mb-4">
-                    <h2 class="text-lg font-bold text-slate-800">🏆 บอร์ดเพื่อนร่วมฝึกงาน</h2>
-                    <span id="friendsCount" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-600">0 คน</span>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-lg font-bold text-slate-800">🏆 บอร์ดเพื่อนร่วมฝึกงาน</h2>
+                        <span id="friendsCount" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-600">0 คน</span>
+                    </div>
+                    <div class="relative w-full sm:w-64">
+                        <input type="text" id="friendSearchInput" oninput="renderFriendsBoard()" placeholder="🔍 พิมพ์ค้นหาชื่อ, ตำแหน่ง, โรงแรม..." class="w-full pl-3.5 pr-3.5 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400 outline-none text-sm bg-white">
+                    </div>
                 </div>
                 <div id="friendsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
             </div>
@@ -363,14 +376,14 @@
         <div class="glass-card w-full max-w-md rounded-3xl p-6 animate-pop">
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-lg font-bold text-slate-900" id="modalDateTitle">วันที่</h3>
-                <button onclick="closeDayModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">×</button>
+                <button type="button" onclick="closeDayModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">×</button>
             </div>
 
             <div class="grid grid-cols-2 gap-2 mb-4">
-                <button onclick="setModalStatus('work')" data-status="work" class="status-btn py-2.5 rounded-xl border border-slate-200 text-sm font-semibold transition">✅ เข้างาน</button>
-                <button onclick="setModalStatus('off')" data-status="off" class="status-btn py-2.5 rounded-xl border border-slate-200 text-sm font-semibold transition">🛌 วันหยุดประจำ</button>
-                <button onclick="setModalStatus('request')" data-status="request" class="status-btn py-2.5 rounded-xl border border-slate-200 text-sm font-semibold transition">⭐ ขอหยุดเพิ่ม</button>
-                <button onclick="setModalStatus('')" data-status="" class="status-btn py-2.5 rounded-xl border border-slate-200 text-sm font-semibold transition">🗑️ ล้างสถานะ</button>
+                <button type="button" onclick="setModalStatus('work')" data-status="work" class="status-btn py-2.5 rounded-xl border border-slate-200 text-sm font-semibold transition">✅ เข้างาน</button>
+                <button type="button" onclick="setModalStatus('off')" data-status="off" class="status-btn py-2.5 rounded-xl border border-slate-200 text-sm font-semibold transition">🛌 วันหยุดประจำ</button>
+                <button type="button" onclick="setModalStatus('request')" data-status="request" class="status-btn py-2.5 rounded-xl border border-slate-200 text-sm font-semibold transition">⭐ ขอหยุดเพิ่ม</button>
+                <button type="button" onclick="setModalStatus('')" data-status="" class="status-btn py-2.5 rounded-xl border border-slate-200 text-sm font-semibold transition">🗑️ ล้างสถานะ</button>
             </div>
 
             <div class="grid grid-cols-2 gap-3 mb-4">
@@ -395,7 +408,7 @@
                 <textarea id="modalNote" rows="2" placeholder="เช่น วันนี้กะเช้า คนเยอะมากแต่สนุก!" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-emerald-400"></textarea>
             </div>
 
-            <button onclick="saveDayEntry()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-sm transition">
+            <button type="button" onclick="saveDayEntry()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-sm transition">
                 บันทึกวันนี้
             </button>
         </div>
@@ -406,7 +419,7 @@
         <div class="glass-card w-full max-w-md rounded-3xl p-6 animate-pop">
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-lg font-bold text-slate-900">⚙️ ตั้งค่าโปรไฟล์</h3>
-                <button onclick="closeProfileModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">×</button>
+                <button type="button" onclick="closeProfileModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">×</button>
             </div>
             <div class="space-y-3">
                 <div>
@@ -437,7 +450,975 @@
                         <input type="date" id="profEnd" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
                     </div>
                 </div>
-                <button onclick="saveProfile()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold mt-2">
+                <button type="button" onclick="saveProfile()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold mt-2">
                     บันทึกการตั้งค่า
                 </button>
-                <div class="pt-3 mt-3 border-t border-slate-1
+                <div class="pt-3 border-t border-slate-100">
+                    <button type="button" onclick="importOldTrackerData()" class="w-full py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-sm font-semibold transition">
+                        📥 ดึงข้อมูลบันทึกจากเวอร์ชันเก่า (ถ้ามีในเครื่อง)
+                    </button>
+                    <p class="text-[11px] text-slate-400 text-center mt-1.5">ดึงข้อมูลการเข้างาน, วันหยุด, ขอหยุด และโน้ตจากไฟล์เดิมอัตโนมัติ</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm font-medium px-5 py-2.5 rounded-full shadow-xl z-[100]"></div>
+
+    <script>
+        // =========================================================================
+        // 🗄️ LOCAL STORAGE KEYS & CLOUD SYNC (JSONBIN.IO)
+        // =========================================================================
+        var STORAGE_ACCOUNTS = 'hotel_accounts_v2';
+        var STORAGE_SESSION  = 'hotel_active_session_v2';
+        var STORAGE_CHEERS   = 'hotel_cheers_v2';
+
+        var JSONBIN_BIN_ID = '6b2d255627a63f3294d82de4';
+        var JSONBIN_MASTER_KEY = '$2a$10$Vpv2FXPVYhe7NAOaCXYQvuttwBBoiu7tO/p/fBOjHc.40knoljs9.';
+        var JSONBIN_URL = 'https://api.jsonbin.io/v3/b/' + JSONBIN_BIN_ID;
+        var _cloudPushTimer = null;
+
+        var currentUser = null; // { uid, email }
+        var userProfile = {
+            name: 'เชฟฝึกหัด',
+            deptKey: 'kitchen',
+            position: 'Commis Chef III',
+            hotel: 'La Petite Salil Sukhumvit 8',
+            startDate: '2026-12-15',
+            endDate: '2027-05-15',
+            offPerMonth: 8,
+            maxReq: 5
+        };
+        var entries = {}; // { '2026-12-15': { status, timeIn, timeOut, note } }
+        var selectedMonthKey = '';
+        var editingDateStr = '';
+        var editingStatus = '';
+        var toastTimer = null;
+
+        // ==================== CLOUD SYNC FUNCTIONS ====================
+        function pullFromCloud(silent) {
+            fetch(JSONBIN_URL + '/latest', {
+                headers: { 'X-Master-Key': JSONBIN_MASTER_KEY }
+            })
+            .then(function(res) {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return res.json();
+            })
+            .then(function(data) {
+                var record = data.record || {};
+                if (record.accounts && typeof record.accounts === 'object') {
+                    writeJSON(STORAGE_ACCOUNTS, record.accounts);
+                }
+                if (Array.isArray(record.cheers)) {
+                    writeJSON(STORAGE_CHEERS, record.cheers);
+                }
+                if (currentUser) {
+                    var acc = (record.accounts || {})[currentUser.email];
+                    if (acc) {
+                        userProfile = Object.assign({}, userProfile, acc.profile || {});
+                        entries = acc.entries || {};
+                    }
+                    updateHeader();
+                    renderCalendar();
+                    renderStats();
+                    renderFriendsBoard();
+                    renderCheers();
+                }
+                if (!silent) showToast('ซิงก์ข้อมูลล่าสุดจาก Cloud เรียบร้อยแล้ว!');
+            })
+            .catch(function(err) {
+                console.warn('Cloud pull error:', err);
+                if (!silent) showToast('ไม่สามารถดึงข้อมูลจาก Cloud ได้ ใช้ข้อมูลในเครื่องแทนครับ');
+            });
+        }
+
+        function pushToCloud() {
+            clearTimeout(_cloudPushTimer);
+            _cloudPushTimer = setTimeout(function() {
+                var accounts = readJSON(STORAGE_ACCOUNTS, {});
+                var cheers = readJSON(STORAGE_CHEERS, []);
+                fetch(JSONBIN_URL, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Master-Key': JSONBIN_MASTER_KEY
+                    },
+                    body: JSON.stringify({ accounts: accounts, cheers: cheers })
+                }).catch(function(err) {
+                    console.warn('Cloud push error:', err);
+                });
+            }, 350);
+        }
+
+        // ==================== QUOTES LIBRARY ====================
+        var QUOTES = {
+            front: [
+                '🛎️ ยิ้มรับแขกได้ทั้งวัน เก่งมากเลยนะฟร้อน!',
+                '🛎️ เจอแขกยากแค่ไหนก็ผ่านมาได้ คุณคือด่านหน้าสุดแกร่งของโรงแรม!',
+                '🛎️ เสียงหวานๆ และรอยยิ้มของคุณทำให้แขกประทับใจไม่รู้ลืม',
+                '🛎️ วันนี้เช็กอิน-เช็กเอาต์ผ่านฉลุยแน่นอน สู้ๆ!',
+                '🛎️ ขอบคุณที่ใจเย็นและแก้ปัญหาเฉพาะหน้าได้อย่างมืออาชีพ'
+            ],
+            kitchen: [
+                '👨‍🍳 ร้อนหน่อย เหนื่อยหน่อย แต่อาหารทุกจานที่คุณทำคือความสุขของแขก!',
+                '👨‍🍳 ยืนทั้งกะขาล้าไหม พักจิบน้ำบ้างนะเชฟ!',
+                '👨‍🍳 ฝีมือของคุณพัฒนาขึ้นทุกวัน ฝึกจบไปเก่งแน่นอน!',
+                '👨‍🍳 มิส์ซองพลาสพร้อม ลุยกันเลยเชฟ!',
+                '👨‍🍳 เหนื่อยแค่ไหนก็ได้ประสบการณ์จริงติดตัวกลับไปเต็มๆ'
+            ],
+            fb: [
+                '🍽️ เดินเสิร์ฟทั้งวันดูแลเท้าด้วยนะ คนเก่งของห้องอาหาร!',
+                '🍽️ รอยยิ้มและบริการของคุณทำให้อาหารมื้อนี้พิเศษขึ้นเยอะเลย',
+                '🍽️ รีบร้อนแค่ไหนก็ยังมีสติ เก่งมากๆ เลย!',
+                '🍽️ เดี๋ยวก็ผ่านพ้นชั่วโมงพีคแล้ว อดทนอีกนิดนะ!'
+            ],
+            hk: [
+                '🛏️ ห้องสะอาดกริบเพราะมือคุณเลย เหนื่อยหน่อยแต่ภูมิใจได้เต็มที่!',
+                '🛏️ พับผ้าปูเตียงตึงเป๊ะทุกวัน สุดยอดฝีมือมาก!',
+                '🛏️ ยกของหนักระวังหลังด้วยนะ ดูแลตัวเองด้วย!'
+            ],
+            general: [
+                '💪 อีกนิดเดียวก็ได้พักแล้ว สู้ๆ นะ!',
+                '🌟 ทุกวันที่ผ่านไปคือวันที่คุณเก่งขึ้นกว่าเมื่อวาน',
+                '🔥 นับถอยหลังไปด้วยกัน คุณทำได้แน่นอน!',
+                '☕ เติมพลังหน่อยไหม เหนื่อยก็พัก แต่อย่าเพิ่งยอมแพ้นะ',
+                '🎉 ภูมิใจในตัวเองให้มากๆ ที่ตื่นมาสู้ในทุกๆ วัน'
+            ]
+        };
+
+        // ==================== SAFE STORAGE HELPERS ====================
+        function readJSON(key, fallback) {
+            try {
+                var raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch (e) {
+                return fallback;
+            }
+        }
+
+        function writeJSON(key, value) {
+            try {
+                localStorage.setItem(key, JSON.stringify(value));
+            } catch (e) {
+                showToast('พื้นที่จัดเก็บเบราว์เซอร์เต็มหรือไม่พร้อมใช้งาน');
+            }
+        }
+
+        // ==================== UI HELPERS ====================
+        function showToast(msg) {
+            var el = document.getElementById('toast');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(function() {
+                el.classList.add('hidden');
+            }, 2600);
+        }
+
+        function showAuthAlert(msg, isError) {
+            var el = document.getElementById('authAlert');
+            if (!el) return;
+            el.textContent = msg;
+            el.className = (isError !== false)
+                ? 'mb-4 p-3 rounded-xl text-sm font-medium bg-rose-50 text-rose-700 border border-rose-200'
+                : 'mb-4 p-3 rounded-xl text-sm font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+            el.classList.remove('hidden');
+        }
+
+        function normalizeEmail(input) {
+            var trimmed = String(input || '').trim().toLowerCase();
+            if (trimmed.indexOf('@') !== -1) return trimmed;
+            var cleaned = trimmed.replace(/[^a-z0-9._-]/g, '') || 'user';
+            return cleaned + '@hotel.app';
+        }
+
+        function getDeptIcon(deptKey) {
+            var map = { front: '🛎️', kitchen: '👨‍🍳', fb: '🍽️', hk: '🛏️', general: '🏨' };
+            return map[deptKey] || '🏨';
+        }
+
+        function formatDateStr(d) {
+            var y = d.getFullYear();
+            var m = String(d.getMonth() + 1).padStart(2, '0');
+            var day = String(d.getDate()).padStart(2, '0');
+            return y + '-' + m + '-' + day;
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function calcHours(timeIn, timeOut) {
+            if (!timeIn || !timeOut) return 0;
+            var p1 = timeIn.split(':');
+            var p2 = timeOut.split(':');
+            var h1 = Number(p1[0]), m1 = Number(p1[1]);
+            var h2 = Number(p2[0]), m2 = Number(p2[1]);
+            if (isNaN(h1) || isNaN(m1) || isNaN(h2) || isNaN(m2)) return 0;
+            var mins = (h2 * 60 + m2) - (h1 * 60 + m1);
+            if (mins < 0) mins += 24 * 60;
+            return mins / 60;
+        }
+
+        function fireConfetti() {
+            var colors = ['#10b981', '#f59e0b', '#3b82f6', '#ec4899', '#8b5cf6'];
+            for (var i = 0; i < 32; i++) {
+                var div = document.createElement('div');
+                div.className = 'confetti-piece';
+                div.style.left = (Math.random() * 100) + 'vw';
+                div.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                div.style.animationDuration = (Math.random() * 1.5 + 1.2) + 's';
+                div.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+                document.body.appendChild(div);
+                (function(el) {
+                    setTimeout(function() { el.remove(); }, 3000);
+                })(div);
+            }
+        }
+
+        // ==================== AUTH HANDLERS ====================
+        function switchAuthTab(tab) {
+            var loginForm = document.getElementById('loginForm');
+            var signupForm = document.getElementById('signupForm');
+            var loginBtn = document.getElementById('tabLoginBtn');
+            var signupBtn = document.getElementById('tabSignupBtn');
+            document.getElementById('authAlert').classList.add('hidden');
+
+            if (tab === 'login') {
+                loginForm.classList.remove('hidden');
+                signupForm.classList.add('hidden');
+                loginBtn.className = 'flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all bg-white text-emerald-700 shadow-sm';
+                signupBtn.className = 'flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-500 hover:text-slate-700';
+            } else {
+                loginForm.classList.add('hidden');
+                signupForm.classList.remove('hidden');
+                signupBtn.className = 'flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all bg-white text-emerald-700 shadow-sm';
+                loginBtn.className = 'flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-500 hover:text-slate-700';
+            }
+        }
+
+        function toggleOtherPosition(selectId, wrapId) {
+            var val = document.getElementById(selectId).value;
+            var wrap = document.getElementById(wrapId);
+            if (val.slice(-6) === '|OTHER') {
+                wrap.classList.remove('hidden');
+            } else {
+                wrap.classList.add('hidden');
+            }
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            var rawId = document.getElementById('loginIdentifier').value;
+            var password = document.getElementById('loginPassword').value;
+            var email = normalizeEmail(rawId);
+
+            var accounts = readJSON(STORAGE_ACCOUNTS, {});
+            var acc = accounts[email];
+            if (acc && acc.password === password) {
+                currentUser = { uid: acc.uid, email: email };
+                userProfile = Object.assign({}, userProfile, acc.profile || {});
+                entries = acc.entries || {};
+                writeJSON(STORAGE_SESSION, { uid: acc.uid, email: email });
+                enterApp();
+            } else {
+                showAuthAlert('ไม่พบบัญชีหรือรหัสผ่านไม่ถูกต้อง (กดแท็บ "สมัครสมาชิกใหม่" เพื่อเริ่มต้นได้เลยครับ)');
+            }
+        }
+
+        function handleSignup(e) {
+            e.preventDefault();
+            var name = document.getElementById('signupName').value.trim();
+            var rawId = document.getElementById('signupIdentifier').value;
+            var password = document.getElementById('signupPassword').value;
+            var posVal = document.getElementById('signupPosition').value;
+            var otherPos = document.getElementById('signupOtherPosition').value.trim();
+            var hotel = document.getElementById('signupHotel').value.trim() || 'โรงแรมฝึกงาน';
+            var startDate = document.getElementById('signupStart').value;
+            var endDate = document.getElementById('signupEnd').value;
+
+            if (!posVal) {
+                showAuthAlert('กรุณาเลือกตำแหน่งงานในโรงแรม');
+                return;
+            }
+            if (startDate > endDate) {
+                showAuthAlert('วันเริ่มฝึกงานต้องไม่เกินวันจบฝึกงานครับ');
+                return;
+            }
+
+            var parts = posVal.split('|');
+            var deptKey = parts[0];
+            var rawPos = parts[1];
+            var position = rawPos === 'OTHER' ? (otherPos || 'พนักงานโรงแรม') : rawPos;
+            var email = normalizeEmail(rawId);
+
+            var accounts = readJSON(STORAGE_ACCOUNTS, {});
+            if (accounts[email]) {
+                showAuthAlert('ชื่อผู้ใช้หรืออีเมลนี้ถูกสมัครไว้แล้ว กรุณาเข้าสู่ระบบครับ');
+                return;
+            }
+
+            userProfile = {
+                name: name,
+                deptKey: deptKey,
+                position: position,
+                hotel: hotel,
+                startDate: startDate,
+                endDate: endDate,
+                offPerMonth: 8,
+                maxReq: 5
+            };
+            entries = {};
+
+            var uid = 'local-' + Date.now();
+            currentUser = { uid: uid, email: email };
+            accounts[email] = {
+                uid: uid,
+                password: password,
+                profile: userProfile,
+                entries: entries
+            };
+            writeJSON(STORAGE_ACCOUNTS, accounts);
+            writeJSON(STORAGE_SESSION, { uid: uid, email: email });
+            pushToCloud();
+
+            enterApp();
+            fireConfetti();
+            showToast('สมัครสมาชิกสำเร็จ! ยินดีต้อนรับ ' + name);
+        }
+
+        function handleLogout() {
+            localStorage.removeItem(STORAGE_SESSION);
+            currentUser = null;
+            document.getElementById('appScreen').classList.add('hidden');
+            document.getElementById('authScreen').classList.remove('hidden');
+        }
+
+        // ==================== DATA SYNC ====================
+        function saveUserData() {
+            if (!currentUser) return;
+            var accounts = readJSON(STORAGE_ACCOUNTS, {});
+            var email = currentUser.email;
+            if (email && accounts[email]) {
+                accounts[email].profile = userProfile;
+                accounts[email].entries = entries;
+            } else {
+                var found = false;
+                for (var key in accounts) {
+                    if (accounts[key].uid === currentUser.uid) {
+                        accounts[key].profile = userProfile;
+                        accounts[key].entries = entries;
+                        found = true;
+                        break;
+                    }
+                }
+                if (!found && email) {
+                    accounts[email] = { uid: currentUser.uid, password: '', profile: userProfile, entries: entries };
+                }
+            }
+            writeJSON(STORAGE_ACCOUNTS, accounts);
+            writeJSON(STORAGE_SESSION, { uid: currentUser.uid, email: currentUser.email });
+            pushToCloud();
+        }
+
+        // ==================== STATS ====================
+        function computeStats(profileObj, entriesObj) {
+            var p = profileObj || userProfile;
+            var entMap = entriesObj || entries;
+
+            var start = new Date(p.startDate + 'T00:00:00');
+            var end = new Date(p.endDate + 'T00:00:00');
+            var today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            var totalDays = Math.max(1, Math.round((end - start) / 86400000) + 1);
+            var monthsApprox = totalDays / 30.4;
+            var offPerMonth = Number(p.offPerMonth);
+            if (isNaN(offPerMonth) || offPerMonth < 0) offPerMonth = 8;
+            var estTotalOff = Math.round(monthsApprox * offPerMonth);
+
+            var worked = 0, off = 0, req = 0, hours = 0;
+            for (var dStr in entMap) {
+                if (!entMap.hasOwnProperty(dStr)) continue;
+                var ent = entMap[dStr];
+                if (!ent) continue;
+                if (ent.status === 'work') worked++;
+                else if (ent.status === 'off') off++;
+                else if (ent.status === 'request') req++;
+                hours += calcHours(ent.timeIn, ent.timeOut);
+            }
+
+            var markedTotal = worked + off + req;
+            var workTarget = Math.max(1, totalDays - estTotalOff - req);
+            var pctAll = Math.min(100, (markedTotal / totalDays) * 100);
+            var pctWork = Math.min(100, (worked / workTarget) * 100);
+
+            var calRemain = Math.max(0, Math.round((end - today) / 86400000));
+            var offRemain = Math.max(0, estTotalOff - off);
+            var realRemain = Math.max(0, workTarget - worked);
+
+            return {
+                totalDays: totalDays,
+                worked: worked,
+                off: off,
+                req: req,
+                markedTotal: markedTotal,
+                workTarget: workTarget,
+                estTotalOff: estTotalOff,
+                pctAll: Number(pctAll.toFixed(1)),
+                pctWork: Number(pctWork.toFixed(1)),
+                calRemain: calRemain,
+                offRemain: offRemain,
+                realRemain: realRemain,
+                hours: Number(hours.toFixed(1))
+            };
+        }
+
+        function renderStats() {
+            var s = computeStats();
+            document.getElementById('allDaysText').textContent = s.markedTotal + ' จาก ' + s.totalDays + ' วัน (เข้างาน ' + s.worked + ' + หยุด ' + s.off + ' + ขอหยุด ' + s.req + ')';
+            document.getElementById('allDaysPct').textContent = s.pctAll + '%';
+            document.getElementById('allDaysBar').style.width = s.pctAll + '%';
+
+            document.getElementById('workDaysText').textContent = s.worked + ' จาก ' + s.workTarget + ' วันทำงานจริง';
+            document.getElementById('workDaysPct').textContent = s.pctWork + '%';
+            document.getElementById('workDaysBar').style.width = s.pctWork + '%';
+
+            document.getElementById('kpiWorked').textContent = s.worked;
+            document.getElementById('kpiHours').textContent = 'สะสม ' + s.hours + ' ชม. • หยุด ' + s.off + ' วัน';
+            document.getElementById('kpiCalRemain').textContent = s.calRemain;
+            document.getElementById('kpiTotalDays').textContent = 'รวมทั้งหมด ' + s.totalDays + ' วัน';
+            document.getElementById('kpiRealRemain').textContent = s.realRemain;
+            document.getElementById('kpiOffSub').textContent = 'หักหยุดเหลือ ' + s.offRemain + ' วัน (' + userProfile.offPerMonth + ' วัน/เดือน)';
+
+            var maxReq = Number(userProfile.maxReq) || 0;
+            var reqRemain = Math.max(0, maxReq - s.req);
+            document.getElementById('kpiReqUsed').textContent = s.req;
+            document.getElementById('kpiReqMax').textContent = maxReq;
+            var reqRemainEl = document.getElementById('kpiReqRemain');
+            var reqCard = document.getElementById('kpiReqCard');
+            if (s.req >= maxReq && maxReq > 0) {
+                reqRemainEl.textContent = '⚠️ ใช้ครบโควตาแล้ว!';
+                reqRemainEl.className = 'text-xs font-semibold text-rose-600 mt-1';
+                reqCard.className = 'glass-card rounded-3xl p-4 sm:p-5 border-rose-200 bg-rose-50/70';
+            } else {
+                reqRemainEl.textContent = 'คงเหลือ ' + reqRemain + ' วัน';
+                reqRemainEl.className = 'text-xs text-amber-700 mt-1';
+                reqCard.className = 'glass-card rounded-3xl p-4 sm:p-5';
+            }
+        }
+
+        // ==================== APP RENDER ====================
+        function enterApp() {
+            document.getElementById('authScreen').classList.add('hidden');
+            document.getElementById('appScreen').classList.remove('hidden');
+            updateHeader();
+            buildMonthTabs();
+            renderCalendar();
+            renderStats();
+            randomQuote('mine');
+            renderFriendsBoard();
+            renderCheers();
+        }
+
+        function updateHeader() {
+            document.getElementById('headerDeptIcon').textContent = getDeptIcon(userProfile.deptKey);
+            document.getElementById('headerGreeting').textContent = 'สู้ๆ นะ ' + userProfile.name + '!';
+            document.getElementById('headerPositionBadge').textContent = userProfile.position;
+            document.getElementById('headerSubtitle').textContent = userProfile.hotel + ' • ' + userProfile.startDate + ' ถึง ' + userProfile.endDate;
+        }
+
+        function switchMainTab(tab) {
+            var myView = document.getElementById('tabMyView');
+            var boardView = document.getElementById('tabBoardView');
+            var myBtn = document.getElementById('navMyBtn');
+            var boardBtn = document.getElementById('navBoardBtn');
+
+            if (tab === 'my') {
+                myView.classList.remove('hidden');
+                boardView.classList.add('hidden');
+                myBtn.className = 'px-5 py-2.5 rounded-2xl font-semibold text-sm transition-all bg-emerald-600 text-white shadow-md';
+                boardBtn.className = 'px-5 py-2.5 rounded-2xl font-semibold text-sm transition-all bg-white/80 text-slate-600 hover:bg-white shadow-sm';
+            } else {
+                myView.classList.add('hidden');
+                boardView.classList.remove('hidden');
+                boardBtn.className = 'px-5 py-2.5 rounded-2xl font-semibold text-sm transition-all bg-emerald-600 text-white shadow-md';
+                myBtn.className = 'px-5 py-2.5 rounded-2xl font-semibold text-sm transition-all bg-white/80 text-slate-600 hover:bg-white shadow-sm';
+                renderFriendsBoard();
+                renderCheers();
+            }
+        }
+
+        function randomQuote(cat) {
+            var target = cat === 'mine' ? (userProfile.deptKey || 'general') : cat;
+            var pool = [];
+            if (target === 'all') {
+                pool = QUOTES.front.concat(QUOTES.kitchen, QUOTES.fb, QUOTES.hk, QUOTES.general);
+            } else {
+                pool = QUOTES[target] || QUOTES.general;
+            }
+            var pick = pool[Math.floor(Math.random() * pool.length)];
+            var el = document.getElementById('quoteDisplay');
+            el.textContent = pick;
+            el.classList.remove('animate-bounce-soft');
+            void el.offsetWidth;
+            el.classList.add('animate-bounce-soft');
+        }
+
+        // ==================== CALENDAR ====================
+        function getMonthsList() {
+            var start = new Date(userProfile.startDate + 'T00:00:00');
+            var end = new Date(userProfile.endDate + 'T00:00:00');
+            var list = [];
+            var cur = new Date(start.getFullYear(), start.getMonth(), 1);
+            var endMonth = new Date(end.getFullYear(), end.getMonth(), 1);
+            var thaiMonths = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+            while (cur <= endMonth && list.length < 24) {
+                var key = cur.getFullYear() + '-' + String(cur.getMonth() + 1).padStart(2, '0');
+                list.push({ key: key, label: thaiMonths[cur.getMonth()] + ' ' + cur.getFullYear() });
+                cur.setMonth(cur.getMonth() + 1);
+            }
+            return list;
+        }
+
+        function buildMonthTabs() {
+            var months = getMonthsList();
+            var exists = months.some(function(m) { return m.key === selectedMonthKey; });
+            if (!selectedMonthKey || !exists) {
+                selectedMonthKey = months.length ? months[0].key : '2026-12';
+            }
+            var container = document.getElementById('monthTabs');
+            container.innerHTML = months.map(function(m) {
+                var active = m.key === selectedMonthKey;
+                var cls = active ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200';
+                return '<button type="button" onclick="selectMonth(\'' + m.key + '\')" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition ' + cls + '">' + m.label + '</button>';
+            }).join('');
+        }
+
+        function selectMonth(key) {
+            selectedMonthKey = key;
+            buildMonthTabs();
+            renderCalendar();
+        }
+
+        function renderCalendar() {
+            var parts = selectedMonthKey.split('-');
+            var y = Number(parts[0]);
+            var m = Number(parts[1]);
+            var firstDay = new Date(y, m - 1, 1);
+            var lastDay = new Date(y, m, 0);
+            var startPad = firstDay.getDay();
+            var grid = document.getElementById('calendarGrid');
+            var todayStr = formatDateStr(new Date());
+
+            var html = '';
+            for (var i = 0; i < startPad; i++) {
+                html += '<div class="h-16 sm:h-20 rounded-2xl bg-slate-50/40"></div>';
+            }
+
+            for (var day = 1; day <= lastDay.getDate(); day++) {
+                var dStr = y + '-' + String(m).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+                var inRange = dStr >= userProfile.startDate && dStr <= userProfile.endDate;
+                var ent = entries[dStr] || {};
+                var isToday = dStr === todayStr;
+
+                var bg = 'bg-white border-slate-100 hover:border-emerald-300';
+                var badge = '';
+                if (ent.status === 'work') {
+                    bg = 'bg-emerald-50 border-emerald-300';
+                    badge = '<span class="text-[10px] font-bold text-emerald-700">เข้างาน</span>';
+                } else if (ent.status === 'off') {
+                    bg = 'bg-sky-50 border-sky-300';
+                    badge = '<span class="text-[10px] font-bold text-sky-700">หยุด</span>';
+                } else if (ent.status === 'request') {
+                    bg = 'bg-amber-50 border-amber-300';
+                    badge = '<span class="text-[10px] font-bold text-amber-700">ขอหยุด</span>';
+                }
+
+                var timeLabel = (ent.timeIn && ent.timeOut) ? '<div class="text-[9px] text-slate-500 truncate">' + escapeHtml(ent.timeIn) + '-' + escapeHtml(ent.timeOut) + '</div>' : '';
+                var noteDot = ent.note ? '<span class="w-1.5 h-1.5 rounded-full bg-rose-400" title="มีโน้ต"></span>' : '';
+                var todayRing = isToday ? 'ring-2 ring-emerald-500' : '';
+
+                if (!inRange) {
+                    html += '<div class="h-16 sm:h-20 rounded-2xl bg-slate-50/50 border border-transparent p-1.5 opacity-40 text-xs font-medium text-slate-400">' + day + '</div>';
+                } else {
+                    html += '<button type="button" onclick="openDayModal(\'' + dStr + '\')" class="h-16 sm:h-20 rounded-2xl border ' + bg + ' ' + todayRing + ' p-1.5 flex flex-col items-start justify-between text-left transition active:scale-95">' +
+                            '<div class="w-full flex items-center justify-between"><span class="text-xs font-bold ' + (isToday ? 'text-emerald-700' : 'text-slate-700') + '">' + day + '</span>' + noteDot + '</div>' +
+                            '<div class="w-full">' + badge + timeLabel + '</div>' +
+                            '</button>';
+                }
+            }
+            grid.innerHTML = html;
+        }
+
+        // ==================== DAY MODAL ====================
+        function openDayModal(dStr) {
+            editingDateStr = dStr;
+            var ent = entries[dStr] || {};
+            editingStatus = ent.status || '';
+            document.getElementById('modalDateTitle').textContent = '📅 วันที่ ' + dStr;
+            document.getElementById('modalTimeIn').value = ent.timeIn || '';
+            document.getElementById('modalTimeOut').value = ent.timeOut || '';
+            document.getElementById('modalNote').value = ent.note || '';
+            highlightStatusButtons();
+            document.getElementById('dayModal').classList.remove('hidden');
+        }
+
+        function closeDayModal() {
+            document.getElementById('dayModal').classList.add('hidden');
+        }
+
+        function setModalStatus(status) {
+            if (status === 'request') {
+                var currentReq = 0;
+                for (var k in entries) {
+                    if (entries.hasOwnProperty(k) && entries[k].status === 'request' && k !== editingDateStr) {
+                        currentReq++;
+                    }
+                }
+                if (currentReq >= Number(userProfile.maxReq)) {
+                    showToast('ขอวันหยุดเพิ่มครบโควตา ' + userProfile.maxReq + ' วันแล้วครับ!');
+                    return;
+                }
+            }
+            editingStatus = status;
+            highlightStatusButtons();
+        }
+
+        function highlightStatusButtons() {
+            var btns = document.querySelectorAll('.status-btn');
+            for (var i = 0; i < btns.length; i++) {
+                var btn = btns[i];
+                var s = btn.getAttribute('data-status');
+                if (s === editingStatus) {
+                    btn.className = 'status-btn py-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-800 text-sm font-bold transition';
+                } else {
+                    btn.className = 'status-btn py-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 text-sm font-semibold transition hover:bg-slate-50';
+                }
+            }
+        }
+
+        function setNowTime(inputId) {
+            var now = new Date();
+            var hh = String(now.getHours()).padStart(2, '0');
+            var mm = String(now.getMinutes()).padStart(2, '0');
+            document.getElementById(inputId).value = hh + ':' + mm;
+        }
+
+        function saveDayEntry() {
+            var timeIn = document.getElementById('modalTimeIn').value;
+            var timeOut = document.getElementById('modalTimeOut').value;
+            var note = document.getElementById('modalNote').value.trim();
+
+            if (!editingStatus && !timeIn && !timeOut && !note) {
+                delete entries[editingDateStr];
+            } else {
+                entries[editingDateStr] = { status: editingStatus, timeIn: timeIn, timeOut: timeOut, note: note };
+            }
+            closeDayModal();
+            saveUserData();
+            renderCalendar();
+            renderStats();
+            renderFriendsBoard();
+            showToast('บันทึกข้อมูลเรียบร้อยแล้ว!');
+        }
+
+        function quickCheckInToday() {
+            var todayStr = formatDateStr(new Date());
+            var d = entries[todayStr] || {};
+            d.status = 'work';
+            if (!d.timeIn) {
+                var now = new Date();
+                d.timeIn = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+            }
+            entries[todayStr] = d;
+            saveUserData();
+            renderCalendar();
+            renderStats();
+            renderFriendsBoard();
+            fireConfetti();
+            showToast('ติ๊กเข้างานวันนี้แล้ว เก่งมาก!');
+        }
+
+        // ==================== PROFILE MODAL ====================
+        function openProfileModal() {
+            document.getElementById('profName').value = userProfile.name;
+            document.getElementById('profHotel').value = userProfile.hotel;
+            document.getElementById('profOffPerMonth').value = userProfile.offPerMonth;
+            document.getElementById('profMaxReq').value = userProfile.maxReq;
+            document.getElementById('profStart').value = userProfile.startDate;
+            document.getElementById('profEnd').value = userProfile.endDate;
+            document.getElementById('profileModal').classList.remove('hidden');
+        }
+
+        function closeProfileModal() {
+            document.getElementById('profileModal').classList.add('hidden');
+        }
+
+        function saveProfile() {
+            var startVal = document.getElementById('profStart').value || userProfile.startDate;
+            var endVal = document.getElementById('profEnd').value || userProfile.endDate;
+            if (startVal > endVal) {
+                showToast('วันเริ่มต้องไม่เกินวันจบครับ');
+                return;
+            }
+            userProfile.name = document.getElementById('profName').value.trim() || userProfile.name;
+            userProfile.hotel = document.getElementById('profHotel').value.trim() || userProfile.hotel;
+            userProfile.offPerMonth = Math.max(0, Number(document.getElementById('profOffPerMonth').value) || 0);
+            userProfile.maxReq = Math.max(0, Number(document.getElementById('profMaxReq').value) || 0);
+            userProfile.startDate = startVal;
+            userProfile.endDate = endVal;
+            closeProfileModal();
+            saveUserData();
+            updateHeader();
+            buildMonthTabs();
+            renderCalendar();
+            renderStats();
+            renderFriendsBoard();
+            showToast('อัปเดตโปรไฟล์เรียบร้อย!');
+        }
+
+        function importOldTrackerData() {
+            var OLD_KEY = 'commis_chef_intern_tracker_v1';
+            var raw = null;
+            try {
+                raw = localStorage.getItem(OLD_KEY);
+            } catch (e) {}
+
+            if (!raw) {
+                showToast('ไม่พบข้อมูลเก่าในเบราว์เซอร์นี้ (หากอยู่คนละไฟล์/โดเมน ข้อมูลจะไม่แชร์กันครับ)');
+                return;
+            }
+
+            try {
+                var parsed = JSON.parse(raw);
+                var oldDays = (parsed && parsed.days) ? parsed.days : {};
+                var count = 0;
+
+                for (var dateStr in oldDays) {
+                    if (!oldDays.hasOwnProperty(dateStr)) continue;
+                    var info = oldDays[dateStr];
+                    if (!info) continue;
+
+                    var mappedStatus = '';
+                    if (info.status === 'worked') mappedStatus = 'work';
+                    else if (info.status === 'off') mappedStatus = 'off';
+                    else if (info.status === 'request') mappedStatus = 'request';
+
+                    var note = (info.note || '').trim();
+                    if (!mappedStatus && !note) continue;
+
+                    var cur = entries[dateStr] || {};
+                    entries[dateStr] = {
+                        status: cur.status || mappedStatus,
+                        timeIn: cur.timeIn || '',
+                        timeOut: cur.timeOut || '',
+                        note: cur.note || note
+                    };
+                    count++;
+                }
+
+                saveUserData();
+                renderCalendar();
+                renderStats();
+                renderFriendsBoard();
+                closeProfileModal();
+                if (count > 0) {
+                    fireConfetti();
+                    showToast('นำเข้าข้อมูลเก่าเรียบร้อย ' + count + ' วัน!');
+                } else {
+                    showToast('พบข้อมูลเก่าแต่ยังไม่มีวันที่ติ๊กไว้ครับ');
+                }
+            } catch (e) {
+                showToast('ไม่สามารถอ่านข้อมูลเก่าได้ครับ');
+            }
+        }
+
+        // ==================== FRIENDS BOARD ====================
+        function buildFriendsList() {
+            var list = [];
+            var accounts = readJSON(STORAGE_ACCOUNTS, {});
+
+            for (var email in accounts) {
+                if (!accounts.hasOwnProperty(email)) continue;
+                var acc = accounts[email];
+                if (!acc || !acc.profile) continue;
+                var st = computeStats(acc.profile, acc.entries || {});
+                list.push({
+                    uid: acc.uid,
+                    name: acc.profile.name,
+                    deptKey: acc.profile.deptKey,
+                    position: acc.profile.position,
+                    hotel: acc.profile.hotel,
+                    worked: st.worked,
+                    pctAll: st.pctAll,
+                    remain: st.calRemain,
+                    hours: st.hours
+                });
+            }
+
+            list.sort(function(a, b) {
+                return (b.pctAll || 0) - (a.pctAll || 0);
+            });
+            return list;
+        }
+
+        function renderFriendsBoard() {
+            var allList = buildFriendsList();
+            var searchEl = document.getElementById('friendSearchInput');
+            var query = searchEl ? searchEl.value.trim().toLowerCase() : '';
+
+            var list = allList.filter(function(f) {
+                if (!query) return true;
+                var hay = ((f.name || '') + ' ' + (f.position || '') + ' ' + (f.hotel || '')).toLowerCase();
+                return hay.indexOf(query) !== -1;
+            });
+
+            document.getElementById('friendsCount').textContent = list.length + ' คน';
+            var grid = document.getElementById('friendsGrid');
+
+            if (!list.length) {
+                grid.innerHTML = '<div class="col-span-full text-center py-8 text-sm text-slate-400">' +
+                    (query ? 'ไม่พบเพื่อนที่ตรงกับ "' + escapeHtml(query) + '"' : 'ยังไม่มีเพื่อนในระบบ ชวนเพื่อนมาสมัครสมาชิกได้เลย!') +
+                    '</div>';
+                return;
+            }
+
+            grid.innerHTML = list.map(function(f) {
+                var isMe = currentUser && f.uid === currentUser.uid;
+                var cardCls = isMe ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200 bg-white';
+                var meTag = isMe ? ' <span class="text-xs text-emerald-600">(คุณ)</span>' : '';
+                var safeUid = escapeHtml(f.uid);
+                var safeNameAttr = escapeHtml(f.name).replace(/'/g, '');
+                var cheerMsgId = 'cheerMsg_' + safeUid.replace(/[^a-zA-Z0-9_-]/g, '');
+
+                var cheerControls = isMe ? '' : (
+                    '<div class="space-y-2 pt-2 border-t border-slate-100">' +
+                        '<div class="flex gap-1.5">' +
+                            '<input type="text" id="' + cheerMsgId + '" placeholder="พิมพ์ข้อความให้กำลังใจ..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-200 focus:ring-2 focus:ring-emerald-400 outline-none text-xs">' +
+                            '<button type="button" onclick="sendCheerWithMsg(\'' + safeUid + '\',\'' + safeNameAttr + '\',\'' + cheerMsgId + '\',\'💌\')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition active:scale-95 shrink-0">ส่ง</button>' +
+                        '</div>' +
+                        '<div class="flex gap-1.5">' +
+                            '<button type="button" onclick="sendCheerWithMsg(\'' + safeUid + '\',\'' + safeNameAttr + '\',\'' + cheerMsgId + '\',\'🔥\')" class="flex-1 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-100 text-sm transition active:scale-95">🔥</button>' +
+                            '<button type="button" onclick="sendCheerWithMsg(\'' + safeUid + '\',\'' + safeNameAttr + '\',\'' + cheerMsgId + '\',\'💪\')" class="flex-1 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-100 text-sm transition active:scale-95">💪</button>' +
+                            '<button type="button" onclick="sendCheerWithMsg(\'' + safeUid + '\',\'' + safeNameAttr + '\',\'' + cheerMsgId + '\',\'🌟\')" class="flex-1 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-100 text-sm transition active:scale-95">🌟</button>' +
+                            '<button type="button" onclick="sendCheerWithMsg(\'' + safeUid + '\',\'' + safeNameAttr + '\',\'' + cheerMsgId + '\',\'☕\')" class="flex-1 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-100 text-sm transition active:scale-95">☕</button>' +
+                        '</div>' +
+                    '</div>'
+                );
+
+                return '<div class="rounded-2xl border ' + cardCls + ' p-4 space-y-3">' +
+                    '<div class="flex items-start justify-between gap-2">' +
+                        '<div class="flex items-center gap-2.5">' +
+                            '<span class="text-2xl">' + getDeptIcon(f.deptKey) + '</span>' +
+                            '<div>' +
+                                '<div class="font-bold text-slate-900 text-sm">' + escapeHtml(f.name) + meTag + '</div>' +
+                                '<div class="text-xs text-slate-500">' + escapeHtml(f.position) + '</div>' +
+                                '<div class="text-[11px] text-slate-400">' + escapeHtml(f.hotel) + '</div>' +
+                            '</div>' +
+                        '</div>' +
+                        '<span class="text-lg font-extrabold text-emerald-600">' + (f.pctAll || 0) + '%</span>' +
+                    '</div>' +
+                    '<div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">' +
+                        '<div class="h-full bg-emerald-500 rounded-full" style="width: ' + (f.pctAll || 0) + '%"></div>' +
+                    '</div>' +
+                    '<div class="flex justify-between text-xs text-slate-600">' +
+                        '<span>เข้างาน <b>' + (f.worked || 0) + '</b> วัน</span>' +
+                        '<span>เหลือ <b>' + (f.remain || 0) + '</b> วัน</span>' +
+                        '<span><b>' + (f.hours || 0) + '</b> ชม.</span>' +
+                    '</div>' +
+                    cheerControls +
+                '</div>';
+            }).join('');
+        }
+
+        function renderCheers() {
+            var box = document.getElementById('cheersInbox');
+            if (!currentUser) return;
+            var allCheers = readJSON(STORAGE_CHEERS, []);
+            var mine = allCheers.filter(function(c) {
+                return c.toUid === currentUser.uid;
+            }).sort(function(a, b) {
+                return (b.createdAt || 0) - (a.createdAt || 0);
+            }).slice(0, 15);
+
+            if (!mine.length) {
+                box.innerHTML = '<p class="text-sm text-slate-400">ยังไม่มีกำลังใจเข้ามา ส่งกำลังใจให้เพื่อนก่อนเลย!</p>';
+                return;
+            }
+            box.innerHTML = mine.map(function(c) {
+                var msgHtml = c.message
+                    ? '<div class="text-xs text-slate-600 mt-0.5">"' + escapeHtml(c.message) + '"</div>'
+                    : '';
+                return '<div class="flex items-center justify-between gap-2 bg-amber-50 border border-amber-100 rounded-xl px-3.5 py-2 text-sm">' +
+                    '<div><span><b class="text-amber-900">' + escapeHtml(c.fromName) + '</b> ส่งกำลังใจให้คุณ</span>' + msgHtml + '</div>' +
+                    '<span class="text-xl shrink-0">' + escapeHtml(c.emoji) + '</span>' +
+                    '</div>';
+            }).join('');
+        }
+
+        function sendCheerWithMsg(toUid, toName, inputId, emoji) {
+            var inputEl = document.getElementById(inputId);
+            var msg = inputEl ? inputEl.value.trim() : '';
+            if (emoji === '💌' && !msg) {
+                showToast('กรุณาพิมพ์ข้อความให้กำลังใจก่อนกดส่งนะครับ');
+                return;
+            }
+            sendCheer(toUid, toName, emoji, msg);
+            if (inputEl) inputEl.value = '';
+        }
+
+        function sendCheer(toUid, toName, emoji, message) {
+            if (!currentUser) return;
+            var allCheers = readJSON(STORAGE_CHEERS, []);
+            allCheers.push({
+                fromUid: currentUser.uid,
+                fromName: userProfile.name,
+                toUid: toUid,
+                emoji: emoji,
+                message: message || '',
+                createdAt: Date.now()
+            });
+            if (allCheers.length > 200) {
+                allCheers = allCheers.slice(allCheers.length - 200);
+            }
+            writeJSON(STORAGE_CHEERS, allCheers);
+            pushToCloud();
+            showToast('ส่งกำลังใจ ' + emoji + ' ให้ ' + toName + ' เรียบร้อย!');
+        }
+
+        // ==================== BOOTSTRAP ====================
+        (function initApp() {
+            var session = readJSON(STORAGE_SESSION, null);
+            if (session && session.uid) {
+                var accounts = readJSON(STORAGE_ACCOUNTS, {});
+                var matched = null;
+                if (session.email && accounts[session.email]) {
+                    matched = accounts[session.email];
+                } else {
+                    for (var key in accounts) {
+                        if (accounts[key].uid === session.uid) {
+                            matched = accounts[key];
+                            break;
+                        }
+                    }
+                }
+                if (matched) {
+                    currentUser = { uid: matched.uid, email: session.email };
+                    userProfile = Object.assign({}, userProfile, matched.profile || {});
+                    entries = matched.entries || {};
+                    enterApp();
+                }
+            }
+            pullFromCloud(true);
+        })();
+    </script>
+</body>
+</html>
