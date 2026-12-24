@@ -8,7 +8,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -469,7 +468,7 @@
         </div>
     </div>
 
-    <!-- ==================== ROSTER UPLOAD MODAL ==================== -->
+    <!-- ==================== ROSTER IMAGE MODAL ==================== -->
     <div id="rosterModal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
         <div class="glass-card w-full max-w-lg rounded-3xl p-6 animate-pop max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-4">
@@ -484,7 +483,7 @@
                 <input type="file" id="rosterFileInput" accept="image/*" class="hidden" onchange="handleRosterImageSave(event)">
                 <div class="text-3xl mb-1.5">📸</div>
                 <div class="text-sm font-semibold text-sky-800">คลิกเพื่อเลือกรูปตารางเวร (.jpg, .png)</div>
-                <div class="text-xs text-slate-500 mt-1">ระบบจะย่อขนาดรูปให้อัตโนมัติเพื่อให้เพื่อนโหลดดูได้ไว</div>
+                <div class="text-xs text-slate-500 mt-1">ระบบจะย่อขนาดรูปให้อัตโนมัติเพื่อให้ส่งขึ้น Cloud ได้ไว</div>
             </label>
 
             <div id="rosterStatus" class="hidden mb-4 p-3 rounded-xl text-sm font-medium"></div>
@@ -522,6 +521,19 @@
         var JSONBIN_URL = 'https://api.jsonbin.io/v3/b/' + JSONBIN_BIN_ID;
         var _cloudPushTimer = null;
 
+        // ==================== ADMIN CONFIG ====================
+        var ADMIN_EMAILS = ['kong', 'kong'];
+        var originalAdminSession = null; // เก็บ session เดิมของแอดมินตอนสลับไปแก้บัญชีเพื่อน
+        function isAdmin() {
+            if (!currentUser) return false;
+            var email = String(currentUser.email || '').toLowerCase();
+            var name = String((userProfile && userProfile.name) || '').toLowerCase();
+            return ADMIN_EMAILS.indexOf(email) !== -1 || name === 'kong';
+        }
+        function isImpersonating() {
+            return !!originalAdminSession;
+        }
+
         var currentUser = null; // { uid, email }
         var userProfile = {
             name: 'เชฟฝึกหัด',
@@ -533,7 +545,7 @@
             offPerMonth: 8,
             maxReq: 5
         };
-        var entries = {}; // { '2026-12-15': { status, timeIn, timeOut, note } }
+        var entries = {};
         var selectedMonthKey = '';
         var editingDateStr = '';
         var editingStatus = '';
@@ -553,7 +565,6 @@
                 var cloudAccounts = (record.accounts && typeof record.accounts === 'object') ? record.accounts : {};
                 var cloudCheers = Array.isArray(record.cheers) ? record.cheers : [];
 
-                // รวมข้อมูลในเครื่องกับ Cloud (ไม่ให้บัญชีที่ยังไม่ได้อัปโหลดหาย)
                 var localAccounts = readJSON(STORAGE_ACCOUNTS, {});
                 var mergedAccounts = Object.assign({}, localAccounts, cloudAccounts);
                 var needPushBack = false;
@@ -579,9 +590,7 @@
                     renderCheers();
                 }
 
-                if (needPushBack) {
-                    pushToCloud();
-                }
+                if (needPushBack) pushToCloud();
                 if (!silent) showToast('ซิงก์ข้อมูลล่าสุดจาก Cloud เรียบร้อยแล้ว!');
                 return mergedAccounts;
             })
@@ -592,22 +601,27 @@
             });
         }
 
-        function pushToCloud() {
+        function pushToCloud(onDone) {
             clearTimeout(_cloudPushTimer);
             _cloudPushTimer = setTimeout(function() {
                 var accounts = readJSON(STORAGE_ACCOUNTS, {});
                 var cheers = readJSON(STORAGE_CHEERS, []);
+                var bodyStr = JSON.stringify({ accounts: accounts, cheers: cheers });
                 fetch(JSONBIN_URL, {
                     method: 'PUT',
                     headers: {
                         'Content-Type': 'application/json',
                         'X-Master-Key': JSONBIN_MASTER_KEY
                     },
-                    body: JSON.stringify({ accounts: accounts, cheers: cheers })
+                    body: bodyStr
+                }).then(function(res) {
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    if (typeof onDone === 'function') onDone(true, bodyStr.length);
                 }).catch(function(err) {
                     console.warn('Cloud push error:', err);
+                    if (typeof onDone === 'function') onDone(false, bodyStr.length, err);
                 });
-            }, 350);
+            }, 250);
         }
 
         // ==================== QUOTES LIBRARY ====================
@@ -766,11 +780,8 @@
         function toggleOtherPosition(selectId, wrapId) {
             var val = document.getElementById(selectId).value;
             var wrap = document.getElementById(wrapId);
-            if (val.slice(-6) === '|OTHER') {
-                wrap.classList.remove('hidden');
-            } else {
-                wrap.classList.add('hidden');
-            }
+            if (val.slice(-6) === '|OTHER') wrap.classList.remove('hidden');
+            else wrap.classList.add('hidden');
         }
 
         function handleLogin(e) {
@@ -794,11 +805,9 @@
                 } else {
                     showAuthAlert('ไม่พบบัญชีหรือรหัสผ่านไม่ถูกต้อง (กดแท็บ "สมัครสมาชิกใหม่" เพื่อเริ่มต้นได้เลยครับ)');
                 }
-            }).catch(function(err) {
+            }).catch(function() {
                 if (btn) { btn.disabled = false; btn.textContent = origText; }
-                console.error('Login error:', err);
-                var localAccounts = readJSON(STORAGE_ACCOUNTS, {});
-                var acc = localAccounts[email];
+                var acc = readJSON(STORAGE_ACCOUNTS, {})[email];
                 if (acc && acc.password === password) {
                     currentUser = { uid: acc.uid, email: email };
                     userProfile = Object.assign({}, userProfile, acc.profile || {});
@@ -822,51 +831,28 @@
             var startDate = document.getElementById('signupStart').value;
             var endDate = document.getElementById('signupEnd').value;
 
-            if (!posVal) {
-                showAuthAlert('กรุณาเลือกตำแหน่งงานในโรงแรม');
-                return;
-            }
-            if (startDate > endDate) {
-                showAuthAlert('วันเริ่มฝึกงานต้องไม่เกินวันจบฝึกงานครับ');
-                return;
-            }
+            if (!posVal) { showAuthAlert('กรุณาเลือกตำแหน่งงานในโรงแรม'); return; }
+            if (startDate > endDate) { showAuthAlert('วันเริ่มฝึกงานต้องไม่เกินวันจบฝึกงานครับ'); return; }
 
             var parts = posVal.split('|');
             var deptKey = parts[0];
-            var rawPos = parts[1];
-            var position = rawPos === 'OTHER' ? (otherPos || 'พนักงานโรงแรม') : rawPos;
+            var position = parts[1] === 'OTHER' ? (otherPos || 'พนักงานโรงแรม') : parts[1];
             var email = normalizeEmail(rawId);
 
             var accounts = readJSON(STORAGE_ACCOUNTS, {});
-            if (accounts[email]) {
-                showAuthAlert('ชื่อผู้ใช้หรืออีเมลนี้ถูกสมัครไว้แล้ว กรุณาเข้าสู่ระบบครับ');
-                return;
-            }
+            if (accounts[email]) { showAuthAlert('ชื่อผู้ใช้หรืออีเมลนี้ถูกสมัครไว้แล้ว กรุณาเข้าสู่ระบบครับ'); return; }
 
             userProfile = {
-                name: name,
-                deptKey: deptKey,
-                position: position,
-                hotel: hotel,
-                startDate: startDate,
-                endDate: endDate,
-                offPerMonth: 8,
-                maxReq: 5
+                name: name, deptKey: deptKey, position: position, hotel: hotel,
+                startDate: startDate, endDate: endDate, offPerMonth: 8, maxReq: 5
             };
             entries = {};
-
             var uid = 'local-' + Date.now();
             currentUser = { uid: uid, email: email };
-            accounts[email] = {
-                uid: uid,
-                password: password,
-                profile: userProfile,
-                entries: entries
-            };
+            accounts[email] = { uid: uid, password: password, profile: userProfile, entries: entries };
             writeJSON(STORAGE_ACCOUNTS, accounts);
             writeJSON(STORAGE_SESSION, { uid: uid, email: email });
             pushToCloud();
-
             enterApp();
             fireConfetti();
             showToast('สมัครสมาชิกสำเร็จ! ยินดีต้อนรับ ' + name);
@@ -943,18 +929,10 @@
             var realRemain = Math.max(0, workTarget - worked);
 
             return {
-                totalDays: totalDays,
-                worked: worked,
-                off: off,
-                req: req,
-                markedTotal: markedTotal,
-                workTarget: workTarget,
-                estTotalOff: estTotalOff,
-                pctAll: Number(pctAll.toFixed(1)),
-                pctWork: Number(pctWork.toFixed(1)),
-                calRemain: calRemain,
-                offRemain: offRemain,
-                realRemain: realRemain,
+                totalDays: totalDays, worked: worked, off: off, req: req,
+                markedTotal: markedTotal, workTarget: workTarget, estTotalOff: estTotalOff,
+                pctAll: Number(pctAll.toFixed(1)), pctWork: Number(pctWork.toFixed(1)),
+                calRemain: calRemain, offRemain: offRemain, realRemain: realRemain,
                 hours: Number(hours.toFixed(1))
             };
         }
@@ -1008,41 +986,33 @@
 
         function updateHeader() {
             document.getElementById('headerDeptIcon').textContent = getDeptIcon(userProfile.deptKey);
-            document.getElementById('headerGreeting').textContent = 'สู้ๆ นะ ' + userProfile.name + '!';
-            document.getElementById('headerPositionBadge').textContent = userProfile.position;
+            document.getElementById('headerGreeting').textContent = (isImpersonating() ? 'กำลังจัดการ: ' : 'สู้ๆ นะ ') + userProfile.name + '!';
+            document.getElementById('headerPositionBadge').textContent = userProfile.position + (isImpersonating() ? ' • 🛠️ ADMIN EDIT MODE' : (isAdmin() ? ' • 👑 ADMIN' : ''));
             document.getElementById('headerSubtitle').textContent = userProfile.hotel + ' • ' + userProfile.startDate + ' ถึง ' + userProfile.endDate;
-        }
 
-        function switchMainTab(tab) {
-            var myView = document.getElementById('tabMyView');
-            var boardView = document.getElementById('tabBoardView');
-            var myBtn = document.getElementById('navMyBtn');
-            var boardBtn = document.getElementById('navBoardBtn');
-
-            if (tab === 'my') {
-                myView.classList.remove('hidden');
-                boardView.classList.add('hidden');
-                myBtn.className = 'px-5 py-2.5 rounded-2xl font-semibold text-sm transition-all bg-emerald-600 text-white shadow-md';
-                boardBtn.className = 'px-5 py-2.5 rounded-2xl font-semibold text-sm transition-all bg-white/80 text-slate-600 hover:bg-white shadow-sm';
-            } else {
-                myView.classList.add('hidden');
-                boardView.classList.remove('hidden');
-                boardBtn.className = 'px-5 py-2.5 rounded-2xl font-semibold text-sm transition-all bg-emerald-600 text-white shadow-md';
-                myBtn.className = 'px-5 py-2.5 rounded-2xl font-semibold text-sm transition-all bg-white/80 text-slate-600 hover:bg-white shadow-sm';
-                renderFriendsBoard();
-                renderCheers();
-                pullFromCloud(true);
+            var backBtn = document.getElementById('adminBackBtn');
+            if (isImpersonating()) {
+                if (!backBtn) {
+                    backBtn = document.createElement('button');
+                    backBtn.id = 'adminBackBtn';
+                    backBtn.type = 'button';
+                    backBtn.onclick = returnToAdmin;
+                    backBtn.className = 'px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold shadow-sm transition';
+                    backBtn.textContent = '🔙 กลับบัญชีแอดมิน (kong)';
+                    var headerEl = document.querySelector('header .flex.flex-wrap.items-center.gap-2');
+                    if (headerEl) headerEl.insertBefore(backBtn, headerEl.firstChild);
+                }
+                backBtn.classList.remove('hidden');
+            } else if (backBtn) {
+                backBtn.classList.add('hidden');
             }
         }
 
         function randomQuote(cat) {
             var target = cat === 'mine' ? (userProfile.deptKey || 'general') : cat;
-            var pool = [];
-            if (target === 'all') {
-                pool = QUOTES.front.concat(QUOTES.kitchen, QUOTES.fb, QUOTES.hk, QUOTES.general);
-            } else {
-                pool = QUOTES[target] || QUOTES.general;
-            }
+            var pool = target === 'all'
+                ? QUOTES.front.concat(QUOTES.kitchen, QUOTES.fb, QUOTES.hk, QUOTES.general)
+                : (QUOTES[target] || QUOTES.general);
             var pick = pool[Math.floor(Math.random() * pool.length)];
             var el = document.getElementById('quoteDisplay');
             el.textContent = pick;
@@ -1070,11 +1040,8 @@
         function buildMonthTabs() {
             var months = getMonthsList();
             var exists = months.some(function(m) { return m.key === selectedMonthKey; });
-            if (!selectedMonthKey || !exists) {
-                selectedMonthKey = months.length ? months[0].key : '2026-12';
-            }
-            var container = document.getElementById('monthTabs');
-            container.innerHTML = months.map(function(m) {
+            if (!selectedMonthKey || !exists) selectedMonthKey = months.length ? months[0].key : '2026-12';
+            document.getElementById('monthTabs').innerHTML = months.map(function(m) {
                 var active = m.key === selectedMonthKey;
                 var cls = active ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200';
                 return '<button type="button" onclick="selectMonth(\'' + m.key + '\')" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition ' + cls + '">' + m.label + '</button>';
@@ -1089,15 +1056,13 @@
 
         function renderCalendar() {
             var parts = selectedMonthKey.split('-');
-            var y = Number(parts[0]);
-            var m = Number(parts[1]);
+            var y = Number(parts[0]), m = Number(parts[1]);
             var firstDay = new Date(y, m - 1, 1);
             var lastDay = new Date(y, m, 0);
             var startPad = firstDay.getDay();
-            var grid = document.getElementById('calendarGrid');
             var todayStr = formatDateStr(new Date());
-
             var html = '';
+
             for (var i = 0; i < startPad; i++) {
                 html += '<div class="h-16 sm:h-20 rounded-2xl bg-slate-50/40"></div>';
             }
@@ -1108,18 +1073,10 @@
                 var ent = entries[dStr] || {};
                 var isToday = dStr === todayStr;
 
-                var bg = 'bg-white border-slate-100 hover:border-emerald-300';
-                var badge = '';
-                if (ent.status === 'work') {
-                    bg = 'bg-emerald-50 border-emerald-300';
-                    badge = '<span class="text-[10px] font-bold text-emerald-700">เข้างาน</span>';
-                } else if (ent.status === 'off') {
-                    bg = 'bg-sky-50 border-sky-300';
-                    badge = '<span class="text-[10px] font-bold text-sky-700">หยุด</span>';
-                } else if (ent.status === 'request') {
-                    bg = 'bg-amber-50 border-amber-300';
-                    badge = '<span class="text-[10px] font-bold text-amber-700">ขอหยุด</span>';
-                }
+                var bg = 'bg-white border-slate-100 hover:border-emerald-300', badge = '';
+                if (ent.status === 'work') { bg = 'bg-emerald-50 border-emerald-300'; badge = '<span class="text-[10px] font-bold text-emerald-700">เข้างาน</span>'; }
+                else if (ent.status === 'off') { bg = 'bg-sky-50 border-sky-300'; badge = '<span class="text-[10px] font-bold text-sky-700">หยุด</span>'; }
+                else if (ent.status === 'request') { bg = 'bg-amber-50 border-amber-300'; badge = '<span class="text-[10px] font-bold text-amber-700">ขอหยุด</span>'; }
 
                 var timeLabel = (ent.timeIn && ent.timeOut) ? '<div class="text-[9px] text-slate-500 truncate">' + escapeHtml(ent.timeIn) + '-' + escapeHtml(ent.timeOut) + '</div>' : '';
                 var noteDot = ent.note ? '<span class="w-1.5 h-1.5 rounded-full bg-rose-400" title="มีโน้ต"></span>' : '';
@@ -1134,7 +1091,7 @@
                             '</button>';
                 }
             }
-            grid.innerHTML = html;
+            document.getElementById('calendarGrid').innerHTML = html;
         }
 
         // ==================== DAY MODAL ====================
@@ -1158,9 +1115,7 @@
             if (status === 'request') {
                 var currentReq = 0;
                 for (var k in entries) {
-                    if (entries.hasOwnProperty(k) && entries[k].status === 'request' && k !== editingDateStr) {
-                        currentReq++;
-                    }
+                    if (entries.hasOwnProperty(k) && entries[k].status === 'request' && k !== editingDateStr) currentReq++;
                 }
                 if (currentReq >= Number(userProfile.maxReq)) {
                     showToast('ขอวันหยุดเพิ่มครบโควตา ' + userProfile.maxReq + ' วันแล้วครับ!');
@@ -1176,31 +1131,23 @@
             for (var i = 0; i < btns.length; i++) {
                 var btn = btns[i];
                 var s = btn.getAttribute('data-status');
-                if (s === editingStatus) {
-                    btn.className = 'status-btn py-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-800 text-sm font-bold transition';
-                } else {
-                    btn.className = 'status-btn py-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 text-sm font-semibold transition hover:bg-slate-50';
-                }
+                btn.className = (s === editingStatus)
+                    ? 'status-btn py-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-800 text-sm font-bold transition'
+                    : 'status-btn py-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 text-sm font-semibold transition hover:bg-slate-50';
             }
         }
 
         function setNowTime(inputId) {
             var now = new Date();
-            var hh = String(now.getHours()).padStart(2, '0');
-            var mm = String(now.getMinutes()).padStart(2, '0');
-            document.getElementById(inputId).value = hh + ':' + mm;
+            document.getElementById(inputId).value = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
         }
 
         function saveDayEntry() {
             var timeIn = document.getElementById('modalTimeIn').value;
             var timeOut = document.getElementById('modalTimeOut').value;
             var note = document.getElementById('modalNote').value.trim();
-
-            if (!editingStatus && !timeIn && !timeOut && !note) {
-                delete entries[editingDateStr];
-            } else {
-                entries[editingDateStr] = { status: editingStatus, timeIn: timeIn, timeOut: timeOut, note: note };
-            }
+            if (!editingStatus && !timeIn && !timeOut && !note) delete entries[editingDateStr];
+            else entries[editingDateStr] = { status: editingStatus, timeIn: timeIn, timeOut: timeOut, note: note };
             closeDayModal();
             saveUserData();
             renderCalendar();
@@ -1244,10 +1191,7 @@
         function saveProfile() {
             var startVal = document.getElementById('profStart').value || userProfile.startDate;
             var endVal = document.getElementById('profEnd').value || userProfile.endDate;
-            if (startVal > endVal) {
-                showToast('วันเริ่มต้องไม่เกินวันจบครับ');
-                return;
-            }
+            if (startVal > endVal) { showToast('วันเริ่มต้องไม่เกินวันจบครับ'); return; }
             userProfile.name = document.getElementById('profName').value.trim() || userProfile.name;
             userProfile.hotel = document.getElementById('profHotel').value.trim() || userProfile.hotel;
             userProfile.offPerMonth = Math.max(0, Number(document.getElementById('profOffPerMonth').value) || 0);
@@ -1267,33 +1211,22 @@
         function importOldTrackerData() {
             var OLD_KEY = 'commis_chef_intern_tracker_v1';
             var raw = null;
-            try {
-                raw = localStorage.getItem(OLD_KEY);
-            } catch (e) {}
-
+            try { raw = localStorage.getItem(OLD_KEY); } catch (e) {}
             if (!raw) {
-                showToast('ไม่พบข้อมูลเก่าในเบราว์เซอร์นี้ (หากอยู่คนละไฟล์/โดเมน ข้อมูลจะไม่แชร์กันครับ)');
+                showToast('ไม่พบข้อมูลเก่าในเบราว์เซอร์นี้');
                 return;
             }
-
             try {
                 var parsed = JSON.parse(raw);
                 var oldDays = (parsed && parsed.days) ? parsed.days : {};
                 var count = 0;
-
                 for (var dateStr in oldDays) {
                     if (!oldDays.hasOwnProperty(dateStr)) continue;
                     var info = oldDays[dateStr];
                     if (!info) continue;
-
-                    var mappedStatus = '';
-                    if (info.status === 'worked') mappedStatus = 'work';
-                    else if (info.status === 'off') mappedStatus = 'off';
-                    else if (info.status === 'request') mappedStatus = 'request';
-
+                    var mappedStatus = info.status === 'worked' ? 'work' : (info.status === 'off' ? 'off' : (info.status === 'request' ? 'request' : ''));
                     var note = (info.note || '').trim();
                     if (!mappedStatus && !note) continue;
-
                     var cur = entries[dateStr] || {};
                     entries[dateStr] = {
                         status: cur.status || mappedStatus,
@@ -1303,18 +1236,13 @@
                     };
                     count++;
                 }
-
                 saveUserData();
                 renderCalendar();
                 renderStats();
                 renderFriendsBoard();
                 closeProfileModal();
-                if (count > 0) {
-                    fireConfetti();
-                    showToast('นำเข้าข้อมูลเก่าเรียบร้อย ' + count + ' วัน!');
-                } else {
-                    showToast('พบข้อมูลเก่าแต่ยังไม่มีวันที่ติ๊กไว้ครับ');
-                }
+                if (count > 0) { fireConfetti(); showToast('นำเข้าข้อมูลเก่าเรียบร้อย ' + count + ' วัน!'); }
+                else { showToast('พบข้อมูลเก่าแต่ยังไม่มีวันที่ติ๊กไว้ครับ'); }
             } catch (e) {
                 showToast('ไม่สามารถอ่านข้อมูลเก่าได้ครับ');
             }
@@ -1324,7 +1252,6 @@
         function buildFriendsList() {
             var list = [];
             var accounts = readJSON(STORAGE_ACCOUNTS, {});
-
             for (var email in accounts) {
                 if (!accounts.hasOwnProperty(email)) continue;
                 var acc = accounts[email];
@@ -1340,13 +1267,11 @@
                     pctAll: st.pctAll,
                     remain: st.calRemain,
                     realRemain: st.realRemain,
-                    hours: st.hours
+                    hours: st.hours,
+                    rosterImage: acc.rosterImage || ''
                 });
             }
-
-            list.sort(function(a, b) {
-                return (b.pctAll || 0) - (a.pctAll || 0);
-            });
+            list.sort(function(a, b) { return (b.pctAll || 0) - (a.pctAll || 0); });
             return list;
         }
 
@@ -1354,7 +1279,6 @@
             var allList = buildFriendsList();
             var searchEl = document.getElementById('friendSearchInput');
             var query = searchEl ? searchEl.value.trim().toLowerCase() : '';
-
             var list = allList.filter(function(f) {
                 if (!query) return true;
                 var hay = ((f.name || '') + ' ' + (f.position || '') + ' ' + (f.hotel || '')).toLowerCase();
@@ -1363,11 +1287,9 @@
 
             document.getElementById('friendsCount').textContent = list.length + ' คน';
             var grid = document.getElementById('friendsGrid');
-
             if (!list.length) {
                 grid.innerHTML = '<div class="col-span-full text-center py-8 text-sm text-slate-400">' +
-                    (query ? 'ไม่พบเพื่อนที่ตรงกับ "' + escapeHtml(query) + '"' : 'ยังไม่มีเพื่อนในระบบ ชวนเพื่อนมาสมัครสมาชิกได้เลย!') +
-                    '</div>';
+                    (query ? 'ไม่พบเพื่อนที่ตรงกับ "' + escapeHtml(query) + '"' : 'ยังไม่มีเพื่อนในระบบ ชวนเพื่อนมาสมัครสมาชิกได้เลย!') + '</div>';
                 return;
             }
 
@@ -1420,50 +1342,103 @@
                     (f.rosterImage
                         ? '<button type="button" onclick="viewFriendRoster(\'' + safeUid + '\',\'' + safeNameAttr + '\')" class="w-full py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-semibold transition">🖼️ ดูรูปตารางเวรของ ' + escapeHtml(f.name) + '</button>'
                         : '') +
+                    ((isAdmin() && !isMe)
+                        ? '<div class="flex gap-1.5">' +
+                            '<button type="button" onclick="adminManageUser(\'' + safeUid + '\')" class="flex-1 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition">✏️ [Admin] แก้ไขบัญชีนี้</button>' +
+                            '<button type="button" onclick="adminDeleteUser(\'' + safeUid + '\',\'' + safeNameAttr + '\')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-semibold transition">🗑️</button>' +
+                          '</div>'
+                        : '') +
                     cheerControls +
                 '</div>';
             }).join('');
         }
-        function buildFriendsList() {
-            var list = [];
-            var accounts = readJSON(STORAGE_ACCOUNTS, {});
-
-            for (var email in accounts) {
-                if (!accounts.hasOwnProperty(email)) continue;
-                var acc = accounts[email];
-                if (!acc || !acc.profile) continue;
-                var st = computeStats(acc.profile, acc.entries || {});
-                list.push({
-                    uid: acc.uid,
-                    name: acc.profile.name,
-                    deptKey: acc.profile.deptKey,
-                    position: acc.profile.position,
-                    hotel: acc.profile.hotel,
-                    worked: st.worked,
-                    pctAll: st.pctAll,
-                    remain: st.calRemain,
-                    realRemain: st.realRemain,
-                    hours: st.hours,
-                    rosterImage: acc.rosterImage || ''
-                });
+        function adminManageUser(targetUid) {
+            if (!isAdmin() && !isImpersonating()) {
+                showToast('เฉพาะแอดมินเท่านั้นครับ');
+                return;
             }
-
-            list.sort(function(a, b) {
-                return (b.pctAll || 0) - (a.pctAll || 0);
-            });
-            return list;
+            var accounts = readJSON(STORAGE_ACCOUNTS, {});
+            var targetEmail = null;
+            var targetAcc = null;
+            for (var key in accounts) {
+                if (accounts.hasOwnProperty(key) && accounts[key].uid === targetUid) {
+                    targetEmail = key;
+                    targetAcc = accounts[key];
+                    break;
+                }
+            }
+            if (!targetAcc) {
+                showToast('ไม่พบบัญชีที่ต้องการแก้ไขครับ');
+                return;
+            }
+            if (!originalAdminSession) {
+                originalAdminSession = { uid: currentUser.uid, email: currentUser.email };
+            }
+            currentUser = { uid: targetAcc.uid, email: targetEmail };
+            userProfile = Object.assign({}, userProfile, targetAcc.profile || {});
+            entries = targetAcc.entries || {};
+            enterApp();
+            switchMainTab('my');
+            showToast('🛠️ กำลังแก้ไขบัญชีของ ' + userProfile.name + ' (กดปุ่มสีส้มด้านบนเพื่อกลับบัญชี kong)');
         }
+
+        function returnToAdmin() {
+            if (!originalAdminSession) return;
+            var accounts = readJSON(STORAGE_ACCOUNTS, {});
+            var adminAcc = accounts[originalAdminSession.email];
+            if (adminAcc) {
+                currentUser = { uid: adminAcc.uid, email: originalAdminSession.email };
+                userProfile = Object.assign({}, userProfile, adminAcc.profile || {});
+                entries = adminAcc.entries || {};
+            }
+            originalAdminSession = null;
+            enterApp();
+            switchMainTab('board');
+            showToast('🔙 กลับสู่บัญชีแอดมินเรียบร้อยแล้วครับ');
+        }
+
+        function adminDeleteUser(targetUid, targetName) {
+            if (!isAdmin()) {
+                showToast('เฉพาะแอดมินเท่านั้นที่ลบโปรไฟล์ได้ครับ');
+                return;
+            }
+            if (!window.confirm('ยืนยันการลบโปรไฟล์ "' + targetName + '" ออกจากระบบและ Cloud ถาวรหรือไม่?')) {
+                return;
+            }
+            var accounts = readJSON(STORAGE_ACCOUNTS, {});
+            var deletedKey = null;
+            for (var key in accounts) {
+                if (accounts.hasOwnProperty(key) && accounts[key].uid === targetUid) {
+                    deletedKey = key;
+                    delete accounts[key];
+                    break;
+                }
+            }
+            if (!deletedKey) {
+                showToast('ไม่พบโปรไฟล์ที่ต้องการลบครับ');
+                return;
+            }
+            var allCheers = readJSON(STORAGE_CHEERS, []).filter(function(c) {
+                return c.fromUid !== targetUid && c.toUid !== targetUid;
+            });
+            writeJSON(STORAGE_ACCOUNTS, accounts);
+            writeJSON(STORAGE_CHEERS, allCheers);
+            renderFriendsBoard();
+            pushToCloud(function(ok) {
+                if (ok) showToast('🗑️ ลบโปรไฟล์ "' + targetName + '" ออกจาก Cloud เรียบร้อยแล้ว!');
+                else showToast('⚠️ ลบในเครื่องแล้ว แต่ซิงก์ขึ้น Cloud ไม่สำเร็จ');
+            });
+        }
+
         // ==================== ROSTER IMAGE UPLOAD & SHARE ====================
         function openRosterModal() {
             document.getElementById('rosterModal').classList.remove('hidden');
             document.getElementById('rosterStatus').classList.add('hidden');
             document.getElementById('rosterFileInput').value = '';
             document.getElementById('deleteRosterBtn').classList.remove('hidden');
-
             var accounts = readJSON(STORAGE_ACCOUNTS, {});
             var myAcc = currentUser ? accounts[currentUser.email] : null;
             var imgData = myAcc && myAcc.rosterImage ? myAcc.rosterImage : '';
-
             if (imgData) {
                 document.getElementById('rosterViewerTitle').textContent = 'รูปตารางเวรของคุณ:';
                 document.getElementById('rosterSavedImg').src = imgData;
@@ -1482,10 +1457,7 @@
                     break;
                 }
             }
-            if (!foundImg) {
-                showToast('เพื่อนคนนี้ยังไม่ได้อัปโหลดรูปตารางเวรครับ');
-                return;
-            }
+            if (!foundImg) { showToast('เพื่อนคนนี้ยังไม่ได้อัปโหลดรูปตารางเวรครับ'); return; }
             document.getElementById('rosterModal').classList.remove('hidden');
             document.getElementById('rosterStatus').classList.add('hidden');
             document.getElementById('rosterViewerTitle').textContent = 'รูปตารางเวรของ ' + name + ':';
@@ -1514,33 +1486,40 @@
                 setRosterStatus('กรุณาเลือกไฟล์รูปภาพ (.jpg, .png) เท่านั้นครับ', true);
                 return;
             }
-            setRosterStatus('กำลังย่อขนาดและบันทึกรูป...', false);
-
+            setRosterStatus('กำลังย่อขนาดและอัปโหลดรูปขึ้น Cloud...', false);
             var reader = new FileReader();
             reader.onload = function(ev) {
                 var img = new Image();
                 img.onload = function() {
-                    var maxW = 800;
-                    var scale = img.width > maxW ? (maxW / img.width) : 1;
-                    var canvas = document.createElement('canvas');
-                    canvas.width = Math.round(img.width * scale);
-                    canvas.height = Math.round(img.height * scale);
-                    var ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-                    var compressedDataUrl = canvas.toDataURL('image/jpeg', 0.55);
+                    var maxW = 900, quality = 0.6, compressedDataUrl = '', tries = 0;
+                    while (tries < 6) {
+                        var scale = img.width > maxW ? (maxW / img.width) : 1;
+                        var canvas = document.createElement('canvas');
+                        canvas.width = Math.round(img.width * scale);
+                        canvas.height = Math.round(img.height * scale);
+                        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                        compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
+                        if (compressedDataUrl.length <= 45000) break;
+                        maxW = Math.round(maxW * 0.8);
+                        quality = Math.max(0.3, quality - 0.1);
+                        tries++;
+                    }
                     var accounts = readJSON(STORAGE_ACCOUNTS, {});
                     if (currentUser && accounts[currentUser.email]) {
                         accounts[currentUser.email].rosterImage = compressedDataUrl;
                         writeJSON(STORAGE_ACCOUNTS, accounts);
-                        pushToCloud();
+                        pushToCloud(function(ok, totalBytes) {
+                            if (ok) {
+                                setRosterStatus('✅ อัปโหลดขึ้น Cloud สำเร็จ! (' + Math.round(compressedDataUrl.length / 1024) + ' KB) เพื่อนๆ กดดูในบอร์ดเพื่อนได้เลยครับ', false);
+                            } else {
+                                setRosterStatus('⚠️ บันทึกในเครื่องได้ แต่ส่งขึ้น Cloud ไม่ผ่าน (ข้อมูลรวม ' + Math.round(totalBytes / 1024) + ' KB เกินโควตาฟรี JSONBin 100 KB)', true);
+                            }
+                        });
                     }
-
                     document.getElementById('rosterViewerTitle').textContent = 'รูปตารางเวรของคุณ:';
                     document.getElementById('rosterSavedImg').src = compressedDataUrl;
                     document.getElementById('rosterSavedWrap').classList.remove('hidden');
                     document.getElementById('deleteRosterBtn').classList.remove('hidden');
-                    setRosterStatus('อัปโหลดรูปตารางเวรเรียบร้อย! เพื่อนๆ สามารถกดดูในหน้าบอร์ดเพื่อนได้เลยครับ', false);
                     renderFriendsBoard();
                 };
                 img.src = ev.target.result;
@@ -1560,61 +1539,6 @@
             renderFriendsBoard();
         }
 
-        function sendCheerWithMsg(toUid, toName, inputId, emoji) {
-            var inputEl = document.getElementById(inputId);
-            var msg = inputEl ? inputEl.value.trim() : '';
-            if (emoji === '💌' && !msg) {
-                showToast('กรุณาพิมพ์ข้อความให้กำลังใจก่อนกดส่งนะครับ');
-                return;
-            }
-            sendCheer(toUid, toName, emoji, msg);
-            if (inputEl) inputEl.value = '';
-        }
-
-        function sendCheer(toUid, toName, emoji, message) {
-            if (!currentUser) return;
-            var allCheers = readJSON(STORAGE_CHEERS, []);
-            allCheers.push({
-                fromUid: currentUser.uid,
-                fromName: userProfile.name,
-                toUid: toUid,
-                emoji: emoji,
-                message: message || '',
-                createdAt: Date.now()
-            });
-            if (allCheers.length > 200) {
-                allCheers = allCheers.slice(allCheers.length - 200);
-            }
-            writeJSON(STORAGE_CHEERS, allCheers);
-            pushToCloud();
-            showToast('ส่งกำลังใจ ' + emoji + ' ให้ ' + toName + ' เรียบร้อย!');
-        }
-
-        function renderCheers() {
-            var box = document.getElementById('cheersInbox');
-            if (!box || !currentUser) return;
-            var allCheers = readJSON(STORAGE_CHEERS, []);
-            var mine = allCheers.filter(function(c) {
-                return c.toUid === currentUser.uid;
-            }).sort(function(a, b) {
-                return (b.createdAt || 0) - (a.createdAt || 0);
-            }).slice(0, 15);
-
-            if (!mine.length) {
-                box.innerHTML = '<p class="text-sm text-slate-400">ยังไม่มีกำลังใจเข้ามา ส่งกำลังใจให้เพื่อนก่อนเลย!</p>';
-                return;
-            }
-            box.innerHTML = mine.map(function(c) {
-                var msgHtml = c.message
-                    ? '<div class="text-xs text-slate-600 mt-0.5">"' + escapeHtml(c.message) + '"</div>'
-                    : '';
-                return '<div class="flex items-center justify-between gap-2 bg-amber-50 border border-amber-100 rounded-xl px-3.5 py-2 text-sm">' +
-                    '<div><span><b class="text-amber-900">' + escapeHtml(c.fromName) + '</b> ส่งกำลังใจให้คุณ</span>' + msgHtml + '</div>' +
-                    '<span class="text-xl shrink-0">' + escapeHtml(c.emoji) + '</span>' +
-                    '</div>';
-            }).join('');
-        }
-
         // ==================== BOOTSTRAP ====================
         (function initApp() {
             var session = readJSON(STORAGE_SESSION, null);
@@ -1625,10 +1549,7 @@
                     matched = accounts[session.email];
                 } else {
                     for (var key in accounts) {
-                        if (accounts[key].uid === session.uid) {
-                            matched = accounts[key];
-                            break;
-                        }
+                        if (accounts[key].uid === session.uid) { matched = accounts[key]; break; }
                     }
                 }
                 if (matched) {
