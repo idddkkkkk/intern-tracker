@@ -474,53 +474,34 @@
         <div class="glass-card w-full max-w-lg rounded-3xl p-6 animate-pop max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-4">
                 <div>
-                    <h3 class="text-lg font-bold text-slate-900">📤 อัปโหลดตารางเวร (Duty Roster)</h3>
-                    <p class="text-xs text-slate-500">รองรับไฟล์ Excel (.xlsx, .csv) หรือรูปภาพ (.jpg, .png)</p>
+                    <h3 class="text-lg font-bold text-slate-900">🖼️ รูปตารางเวร (Duty Roster)</h3>
+                    <p class="text-xs text-slate-500">อัปโหลดรูปตารางเวรไว้ดูเองและแชร์ให้เพื่อนเห็นในบอร์ดเพื่อน</p>
                 </div>
                 <button type="button" onclick="closeRosterModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">×</button>
             </div>
 
-            <label class="block border-2 border-dashed border-sky-300 bg-sky-50/50 hover:bg-sky-50 rounded-2xl p-6 text-center cursor-pointer transition mb-4">
-                <input type="file" id="rosterFileInput" accept=".xlsx,.xls,.csv,image/*" class="hidden" onchange="handleRosterFile(event)">
-                <div class="text-3xl mb-2">📄</div>
-                <div class="text-sm font-semibold text-sky-800">คลิกเพื่อเลือกไฟล์ตารางเวร</div>
-                <div class="text-xs text-slate-500 mt-1">ระบบจะอ่านกะงาน (06=เข้างาน, DO=หยุด, VC/PH=ขอหยุด) ให้อัตโนมัติ</div>
+            <label class="block border-2 border-dashed border-sky-300 bg-sky-50/50 hover:bg-sky-50 rounded-2xl p-5 text-center cursor-pointer transition mb-4">
+                <input type="file" id="rosterFileInput" accept="image/*" class="hidden" onchange="handleRosterImageSave(event)">
+                <div class="text-3xl mb-1.5">📸</div>
+                <div class="text-sm font-semibold text-sky-800">คลิกเพื่อเลือกรูปตารางเวร (.jpg, .png)</div>
+                <div class="text-xs text-slate-500 mt-1">ระบบจะย่อขนาดรูปให้อัตโนมัติเพื่อให้เพื่อนโหลดดูได้ไว</div>
             </label>
 
             <div id="rosterStatus" class="hidden mb-4 p-3 rounded-xl text-sm font-medium"></div>
 
-            <div id="rosterPreviewWrap" class="hidden space-y-3">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">เลือกชื่อของคุณในตาราง:</label>
-                    <select id="rosterStaffSelect" onchange="renderRosterPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white"></select>
+            <div id="rosterSavedWrap" class="hidden space-y-3">
+                <div class="text-xs font-semibold text-slate-700" id="rosterViewerTitle">รูปตารางเวรปัจจุบัน:</div>
+                <div class="rounded-2xl overflow-hidden border border-slate-200 bg-slate-50">
+                    <img id="rosterSavedImg" src="" alt="ตารางเวร" class="w-full h-auto max-h-[55vh] object-contain mx-auto">
                 </div>
-                <div id="rosterMonthRow" class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">ปี (ค.ศ.)</label>
-                        <input type="number" id="rosterYear" value="2026" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">เดือนเริ่มต้นในตาราง</label>
-                        <select id="rosterMonth" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
-                            <option value="1">ม.ค. (1)</option>
-                            <option value="2">ก.พ. (2)</option>
-                            <option value="3">มี.ค. (3)</option>
-                            <option value="4">เม.ย. (4)</option>
-                            <option value="5">พ.ค. (5)</option>
-                            <option value="6">มิ.ย. (6)</option>
-                            <option value="7">ก.ค. (7)</option>
-                            <option value="8">ส.ค. (8)</option>
-                            <option value="9">ก.ย. (9)</option>
-                            <option value="10">ต.ค. (10)</option>
-                            <option value="11">พ.ย. (11)</option>
-                            <option value="12" selected>ธ.ค. (12)</option>
-                        </select>
-                    </div>
+                <div class="flex gap-2">
+                    <button type="button" id="deleteRosterBtn" onclick="deleteMyRosterImage()" class="flex-1 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition">
+                        🗑️ ลบรูปตารางเวรของฉัน
+                    </button>
+                    <button type="button" onclick="closeRosterModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                        ปิดหน้าต่าง
+                    </button>
                 </div>
-                <div class="bg-slate-50 rounded-2xl p-3 max-h-40 overflow-y-auto text-xs" id="rosterPreviewSummary"></div>
-                <button type="button" onclick="applyRosterToCalendar()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-sm transition">
-                    ✅ นำเข้าตารางเวรลงปฏิทินของฉัน
-                </button>
             </div>
         </div>
     </div>
@@ -1435,34 +1416,147 @@
                     '<div class="text-[11px] text-emerald-700 font-semibold bg-emerald-50/70 px-2.5 py-1 rounded-lg text-center">' +
                         'ทำงานจริงเหลือประมาณ <b>' + (f.realRemain || 0) + '</b> วัน' +
                     '</div>' +
+                    (f.rosterImage
+                        ? '<button type="button" onclick="viewFriendRoster(\'' + safeUid + '\',\'' + safeNameAttr + '\')" class="w-full py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-semibold transition">🖼️ ดูรูปตารางเวรของ ' + escapeHtml(f.name) + '</button>'
+                        : '') +
                     cheerControls +
                 '</div>';
             }).join('');
         }
+        function buildFriendsList() {
+            var list = [];
+            var accounts = readJSON(STORAGE_ACCOUNTS, {});
 
-        function renderCheers() {
-            var box = document.getElementById('cheersInbox');
-            if (!currentUser) return;
-            var allCheers = readJSON(STORAGE_CHEERS, []);
-            var mine = allCheers.filter(function(c) {
-                return c.toUid === currentUser.uid;
-            }).sort(function(a, b) {
-                return (b.createdAt || 0) - (a.createdAt || 0);
-            }).slice(0, 15);
+            for (var email in accounts) {
+                if (!accounts.hasOwnProperty(email)) continue;
+                var acc = accounts[email];
+                if (!acc || !acc.profile) continue;
+                var st = computeStats(acc.profile, acc.entries || {});
+                list.push({
+                    uid: acc.uid,
+                    name: acc.profile.name,
+                    deptKey: acc.profile.deptKey,
+                    position: acc.profile.position,
+                    hotel: acc.profile.hotel,
+                    worked: st.worked,
+                    pctAll: st.pctAll,
+                    remain: st.calRemain,
+                    realRemain: st.realRemain,
+                    hours: st.hours,
+                    rosterImage: acc.rosterImage || ''
+                });
+            }
 
-            if (!mine.length) {
-                box.innerHTML = '<p class="text-sm text-slate-400">ยังไม่มีกำลังใจเข้ามา ส่งกำลังใจให้เพื่อนก่อนเลย!</p>';
+            list.sort(function(a, b) {
+                return (b.pctAll || 0) - (a.pctAll || 0);
+            });
+            return list;
+        }
+        // ==================== ROSTER IMAGE UPLOAD & SHARE ====================
+        function openRosterModal() {
+            document.getElementById('rosterModal').classList.remove('hidden');
+            document.getElementById('rosterStatus').classList.add('hidden');
+            document.getElementById('rosterFileInput').value = '';
+            document.getElementById('deleteRosterBtn').classList.remove('hidden');
+
+            var accounts = readJSON(STORAGE_ACCOUNTS, {});
+            var myAcc = currentUser ? accounts[currentUser.email] : null;
+            var imgData = myAcc && myAcc.rosterImage ? myAcc.rosterImage : '';
+
+            if (imgData) {
+                document.getElementById('rosterViewerTitle').textContent = 'รูปตารางเวรของคุณ:';
+                document.getElementById('rosterSavedImg').src = imgData;
+                document.getElementById('rosterSavedWrap').classList.remove('hidden');
+            } else {
+                document.getElementById('rosterSavedWrap').classList.add('hidden');
+            }
+        }
+
+        function viewFriendRoster(uid, name) {
+            var accounts = readJSON(STORAGE_ACCOUNTS, {});
+            var foundImg = '';
+            for (var key in accounts) {
+                if (accounts.hasOwnProperty(key) && accounts[key].uid === uid) {
+                    foundImg = accounts[key].rosterImage || '';
+                    break;
+                }
+            }
+            if (!foundImg) {
+                showToast('เพื่อนคนนี้ยังไม่ได้อัปโหลดรูปตารางเวรครับ');
                 return;
             }
-            box.innerHTML = mine.map(function(c) {
-                var msgHtml = c.message
-                    ? '<div class="text-xs text-slate-600 mt-0.5">"' + escapeHtml(c.message) + '"</div>'
-                    : '';
-                return '<div class="flex items-center justify-between gap-2 bg-amber-50 border border-amber-100 rounded-xl px-3.5 py-2 text-sm">' +
-                    '<div><span><b class="text-amber-900">' + escapeHtml(c.fromName) + '</b> ส่งกำลังใจให้คุณ</span>' + msgHtml + '</div>' +
-                    '<span class="text-xl shrink-0">' + escapeHtml(c.emoji) + '</span>' +
-                    '</div>';
-            }).join('');
+            document.getElementById('rosterModal').classList.remove('hidden');
+            document.getElementById('rosterStatus').classList.add('hidden');
+            document.getElementById('rosterViewerTitle').textContent = 'รูปตารางเวรของ ' + name + ':';
+            document.getElementById('rosterSavedImg').src = foundImg;
+            document.getElementById('rosterSavedWrap').classList.remove('hidden');
+            document.getElementById('deleteRosterBtn').classList.add('hidden');
+        }
+
+        function closeRosterModal() {
+            document.getElementById('rosterModal').classList.add('hidden');
+        }
+
+        function setRosterStatus(msg, isError) {
+            var el = document.getElementById('rosterStatus');
+            el.textContent = msg;
+            el.className = isError
+                ? 'mb-4 p-3 rounded-xl text-sm font-medium bg-rose-50 text-rose-700 border border-rose-200'
+                : 'mb-4 p-3 rounded-xl text-sm font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+            el.classList.remove('hidden');
+        }
+
+        function handleRosterImageSave(e) {
+            var file = e.target.files && e.target.files[0];
+            if (!file) return;
+            if (!file.type.startsWith('image/')) {
+                setRosterStatus('กรุณาเลือกไฟล์รูปภาพ (.jpg, .png) เท่านั้นครับ', true);
+                return;
+            }
+            setRosterStatus('กำลังย่อขนาดและบันทึกรูป...', false);
+
+            var reader = new FileReader();
+            reader.onload = function(ev) {
+                var img = new Image();
+                img.onload = function() {
+                    var maxW = 1100;
+                    var scale = img.width > maxW ? (maxW / img.width) : 1;
+                    var canvas = document.createElement('canvas');
+                    canvas.width = Math.round(img.width * scale);
+                    canvas.height = Math.round(img.height * scale);
+                    var ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                    var compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+                    var accounts = readJSON(STORAGE_ACCOUNTS, {});
+                    if (currentUser && accounts[currentUser.email]) {
+                        accounts[currentUser.email].rosterImage = compressedDataUrl;
+                        writeJSON(STORAGE_ACCOUNTS, accounts);
+                        pushToCloud();
+                    }
+
+                    document.getElementById('rosterViewerTitle').textContent = 'รูปตารางเวรของคุณ:';
+                    document.getElementById('rosterSavedImg').src = compressedDataUrl;
+                    document.getElementById('rosterSavedWrap').classList.remove('hidden');
+                    document.getElementById('deleteRosterBtn').classList.remove('hidden');
+                    setRosterStatus('อัปโหลดรูปตารางเวรเรียบร้อย! เพื่อนๆ สามารถกดดูในหน้าบอร์ดเพื่อนได้เลยครับ', false);
+                    renderFriendsBoard();
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function deleteMyRosterImage() {
+            var accounts = readJSON(STORAGE_ACCOUNTS, {});
+            if (currentUser && accounts[currentUser.email]) {
+                delete accounts[currentUser.email].rosterImage;
+                writeJSON(STORAGE_ACCOUNTS, accounts);
+                pushToCloud();
+            }
+            document.getElementById('rosterSavedWrap').classList.add('hidden');
+            setRosterStatus('ลบรูปตารางเวรเรียบร้อยแล้วครับ', false);
+            renderFriendsBoard();
         }
 
         function sendCheerWithMsg(toUid, toName, inputId, emoji) {
