@@ -12,24 +12,34 @@
         tailwind.config = {
             theme: {
                 extend: {
-                    fontFamily: {
-                        sans: ['Kanit', 'Inter', 'sans-serif'],
-                    }
+                    fontFamily: { sans: ['Kanit', 'Inter', 'sans-serif'] }
                 }
             }
         };
     </script>
     <style>
         body {
-            background: linear-gradient(135deg, #fff7ed 0%, #fef3c7 50%, #ecfdf5 100%);
+            background:
+                radial-gradient(circle at 12% 18%, rgba(16, 185, 129, 0.16), transparent 36%),
+                radial-gradient(circle at 88% 12%, rgba(245, 158, 11, 0.16), transparent 36%),
+                radial-gradient(circle at 50% 85%, rgba(14, 165, 233, 0.12), transparent 40%),
+                linear-gradient(135deg, #f8fafc 0%, #f0fdf4 50%, #fffbeb 100%);
             min-height: 100vh;
         }
         .glass-card {
-            background: rgba(255, 255, 255, 0.92);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.8);
-            box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.08);
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.1);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
+        .glass-card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 18px 36px -14px rgba(16, 185, 129, 0.18);
+        }
+        .bar-glow-emerald { box-shadow: 0 0 12px rgba(16, 185, 129, 0.45); }
+        .bar-glow-amber { box-shadow: 0 0 12px rgba(245, 158, 11, 0.45); }
         @keyframes popIn {
             0% { transform: scale(0.92); opacity: 0; }
             100% { transform: scale(1); opacity: 1; }
@@ -56,7 +66,7 @@
 </head>
 <body class="text-slate-800 antialiased pb-16">
 
-    <!-- ==================== AUTH SCREEN (LOGIN / SIGN UP) ==================== -->
+    <!-- ==================== AUTH SCREEN ==================== -->
     <div id="authScreen" class="min-h-screen flex items-center justify-center p-4">
         <div class="glass-card w-full max-w-lg rounded-3xl p-6 sm:p-8 animate-pop">
             <div class="text-center mb-6">
@@ -67,7 +77,6 @@
                 <p class="text-slate-500 text-sm mt-1">บันทึกฝึกงาน นับถอยหลัง &amp; บอร์ดกำลังใจเพื่อนร่วมสายงาน</p>
             </div>
 
-            <!-- Tabs -->
             <div class="flex bg-slate-100 p-1 rounded-2xl mb-5">
                 <button type="button" id="tabLoginBtn" onclick="switchAuthTab('login')" class="flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all bg-white text-emerald-700 shadow-sm">
                     เข้าสู่ระบบ
@@ -77,20 +86,19 @@
                 </button>
             </div>
 
-            <!-- Error / Info Box -->
             <div id="authAlert" class="hidden mb-4 p-3 rounded-xl text-sm font-medium"></div>
 
             <!-- LOGIN FORM -->
             <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
                 <div>
                     <label class="block text-sm font-medium text-slate-700 mb-1">ชื่อผู้ใช้ หรือ อีเมล</label>
-                    <input type="text" id="loginIdentifier" required placeholder="เช่น chef_ohm หรือ ohm@email.com" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400 outline-none transition">
+                    <input type="text" id="loginIdentifier" required placeholder="เช่น kong หรือ kong@hotel.app" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-400 outline-none transition">
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-slate-700 mb-1">รหัสผ่าน</label>
-                    <input type="password" id="loginPassword" required placeholder="รหัสผ่านของคุณ" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400 outline-none transition">
+                    <input type="password" id="loginPassword" required placeholder="รหัสผ่านของคุณ" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-400 outline-none transition">
                 </div>
-                <button type="submit" id="loginSubmitBtn" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-semibold shadow-md transition active:scale-[0.98]">
+                <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-semibold shadow-md transition active:scale-[0.98]">
                     เข้าสู่ระบบ
                 </button>
             </form>
@@ -107,12 +115,10 @@
                         <input type="text" id="signupIdentifier" required placeholder="เช่น chef_ohm" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-400 outline-none text-sm">
                     </div>
                 </div>
-
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่าน (อย่างน้อย 6 ตัวอักษร) *</label>
                     <input type="password" id="signupPassword" required minlength="6" placeholder="ตั้งรหัสผ่าน" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-400 outline-none text-sm">
                 </div>
-
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">ตำแหน่งงาน / แผนก *</label>
                     <select id="signupPosition" onchange="toggleOtherPosition('signupPosition', 'signupOtherWrap')" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-400 outline-none text-sm bg-white">
@@ -164,17 +170,14 @@
                         </optgroup>
                     </select>
                 </div>
-
                 <div id="signupOtherWrap" class="hidden">
                     <label class="block text-xs font-semibold text-slate-700 mb-1">ระบุตำแหน่งงานของคุณ</label>
-                    <input type="text" id="signupOtherPosition" placeholder="เช่น Night Auditor, PR" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-400 outline-none text-sm">
+                    <input type="text" id="signupOtherPosition" placeholder="เช่น Night Auditor, HR, Sales" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-400 outline-none text-sm">
                 </div>
-
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">สถานที่ฝึกงาน (ชื่อโรงแรม)</label>
                     <input type="text" id="signupHotel" placeholder="เช่น La Petite Salil Sukhumvit 8" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-400 outline-none text-sm">
                 </div>
-
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">วันเริ่มฝึกงาน</label>
@@ -185,13 +188,11 @@
                         <input type="date" id="signupEnd" value="2027-05-15" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
                     </div>
                 </div>
-
-                <button type="submit" id="signupSubmitBtn" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-semibold shadow-md transition active:scale-[0.98]">
+                <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-semibold shadow-md transition active:scale-[0.98]">
                     สมัครสมาชิกและเริ่มบันทึก
                 </button>
             </form>
 
-            <!-- Quick Sync Hint -->
             <div class="mt-5 pt-4 border-t border-slate-100 text-center">
                 <p class="text-xs text-emerald-600 font-medium">☁️ เชื่อมต่อ Cloud (JSONBin.io) ซิงก์ข้อมูลข้ามเครื่องอัตโนมัติ</p>
             </div>
@@ -210,11 +211,15 @@
                     <div class="flex flex-wrap items-center gap-2">
                         <h1 class="text-xl sm:text-2xl font-bold text-slate-900" id="headerGreeting">สวัสดี!</h1>
                         <span id="headerPositionBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">ตำแหน่ง</span>
+                        <span id="headerAdminBadge" class="hidden text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">👑 ADMIN</span>
                     </div>
                     <p class="text-xs sm:text-sm text-slate-500" id="headerSubtitle">ที่ฝึกงาน • ช่วงเวลาฝึกงาน</p>
                 </div>
             </div>
             <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="adminBackBtn" onclick="exitAdminImpersonate()" class="hidden px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold shadow-sm transition">
+                    🔙 กลับบัญชีแอดมิน
+                </button>
                 <button type="button" onclick="pullFromCloud(false)" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-sm font-medium transition">
                     🔄 ซิงก์ข้อมูล
                 </button>
@@ -228,12 +233,15 @@
         </header>
 
         <!-- Main Nav Tabs -->
-        <div class="flex gap-2 mb-5">
+        <div class="flex flex-wrap gap-2 mb-5">
             <button type="button" id="navMyBtn" onclick="switchMainTab('my')" class="px-5 py-2.5 rounded-2xl font-semibold text-sm transition-all bg-emerald-600 text-white shadow-md">
                 📅 บันทึกของฉัน
             </button>
             <button type="button" id="navBoardBtn" onclick="switchMainTab('board')" class="px-5 py-2.5 rounded-2xl font-semibold text-sm transition-all bg-white/80 text-slate-600 hover:bg-white shadow-sm">
                 👥 บอร์ดเพื่อน
+            </button>
+            <button type="button" id="navFireworksBtn" onclick="switchMainTab('fireworks')" class="hidden px-5 py-2.5 rounded-2xl font-semibold text-sm transition-all bg-white/80 text-orange-600 hover:bg-orange-50 border border-orange-200 shadow-sm">
+                🎆 จดยอดขายพลุ (Admin)
             </button>
         </div>
 
@@ -241,7 +249,6 @@
         <div id="tabMyView" class="space-y-5">
             <!-- Dual Progress Bars -->
             <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-5">
-                <!-- Bar 1: All Days -->
                 <div>
                     <div class="flex justify-between items-end mb-1.5">
                         <div>
@@ -251,11 +258,10 @@
                         <div class="text-2xl font-extrabold text-emerald-600" id="allDaysPct">0.0%</div>
                     </div>
                     <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden">
-                        <div id="allDaysBar" class="h-full bg-gradient-to-r from-emerald-400 to-teal-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        <div id="allDaysBar" class="h-full bg-gradient-to-r from-emerald-400 to-teal-500 rounded-full transition-all duration-500 bar-glow-emerald" style="width: 0%"></div>
                     </div>
                 </div>
 
-                <!-- Bar 2: Actual Work Days -->
                 <div>
                     <div class="flex justify-between items-end mb-1.5">
                         <div>
@@ -265,7 +271,7 @@
                         <div class="text-2xl font-extrabold text-amber-600" id="workDaysPct">0.0%</div>
                     </div>
                     <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden">
-                        <div id="workDaysBar" class="h-full bg-gradient-to-r from-amber-400 to-orange-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        <div id="workDaysBar" class="h-full bg-gradient-to-r from-amber-400 to-orange-500 rounded-full transition-all duration-500 bar-glow-amber" style="width: 0%"></div>
                     </div>
                 </div>
 
@@ -278,6 +284,9 @@
                     <div class="flex flex-wrap gap-2">
                         <button type="button" onclick="quickCheckInToday()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition active:scale-95">
                             ✅ ติ๊กวันนี้
+                        </button>
+                        <button type="button" onclick="openRosterUploadModal()" class="px-3.5 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-sm font-semibold transition">
+                            📤 อัปโหลดตารางเวร
                         </button>
                         <button type="button" onclick="randomQuote('mine')" class="px-3.5 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-sm font-semibold transition">
                             🎲 กำลังใจสายฉัน
@@ -295,26 +304,40 @@
                     <button type="button" onclick="randomQuote('hk')" class="px-2.5 py-1 rounded-full bg-teal-50 hover:bg-teal-100 text-xs font-medium text-teal-700 transition">🛏️ แม่บ้าน</button>
                     <button type="button" onclick="randomQuote('general')" class="px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-xs font-medium text-rose-700 transition">💪 ทั่วไป</button>
                 </div>
+
+                <!-- Next Milestone Banner -->
+                <div class="flex items-center justify-between gap-3 bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200/70 rounded-2xl px-4 py-2.5 text-xs sm:text-sm">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-xl" id="milestoneBannerIcon">🎯</span>
+                        <div>
+                            <div class="font-semibold text-emerald-900" id="milestoneBannerTitle">หมุดหมายถัดไป: กำลังคำนวณ...</div>
+                            <div class="text-[11px] text-emerald-700/80" id="milestoneBannerSub">ติ๊กเข้างานทุกวันเพื่อปลดล็อกการ์ดกำลังใจสุดพิเศษ!</div>
+                        </div>
+                    </div>
+                    <button type="button" onclick="previewCurrentMilestone()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold transition shrink-0">
+                        🏆 ดูการ์ด
+                    </button>
+                </div>
             </div>
 
             <!-- KPI Cards -->
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                <div class="glass-card rounded-3xl p-4 sm:p-5">
+                <div class="glass-card glass-card-hover rounded-3xl p-4 sm:p-5">
                     <div class="text-xs font-medium text-slate-500 mb-1">เข้างานแล้ว (ที่ติ๊ก)</div>
                     <div class="text-2xl sm:text-3xl font-extrabold text-emerald-600"><span id="kpiWorked">0</span> <span class="text-sm font-semibold text-slate-500">วัน</span></div>
                     <div class="text-xs text-slate-500 mt-1" id="kpiHours">สะสม 0 ชม. • หยุด 0 วัน</div>
                 </div>
-                <div class="glass-card rounded-3xl p-4 sm:p-5">
+                <div class="glass-card glass-card-hover rounded-3xl p-4 sm:p-5">
                     <div class="text-xs font-medium text-slate-500 mb-1">เหลือตามปฏิทิน</div>
                     <div class="text-2xl sm:text-3xl font-extrabold text-sky-600"><span id="kpiCalRemain">0</span> <span class="text-sm font-semibold text-slate-500">วัน</span></div>
                     <div class="text-xs text-slate-500 mt-1" id="kpiTotalDays">รวมทั้งหมด 152 วัน</div>
                 </div>
-                <div class="glass-card rounded-3xl p-4 sm:p-5 border-emerald-200 bg-emerald-50/70">
+                <div class="glass-card glass-card-hover rounded-3xl p-4 sm:p-5 border-emerald-200 bg-emerald-50/70">
                     <div class="text-xs font-semibold text-emerald-800 mb-1">เหลือวันทำงานจริง (ประมาณ)</div>
                     <div class="text-2xl sm:text-3xl font-extrabold text-emerald-700"><span id="kpiRealRemain">0</span> <span class="text-sm font-semibold text-emerald-600">วัน</span></div>
                     <div class="text-xs text-emerald-700/80 mt-1" id="kpiOffSub">หักวันหยุดเดือนละ 8 วัน</div>
                 </div>
-                <div class="glass-card rounded-3xl p-4 sm:p-5" id="kpiReqCard">
+                <div class="glass-card glass-card-hover rounded-3xl p-4 sm:p-5" id="kpiReqCard">
                     <div class="text-xs font-medium text-slate-500 mb-1">ขอวันหยุดเพิ่ม (Request Off)</div>
                     <div class="text-2xl sm:text-3xl font-extrabold text-amber-600"><span id="kpiReqUsed">0</span> <span class="text-sm font-semibold text-slate-400">/ <span id="kpiReqMax">5</span> วัน</span></div>
                     <div class="text-xs text-amber-700 mt-1" id="kpiReqRemain">คงเหลือ 5 วัน</div>
@@ -324,35 +347,23 @@
             <!-- Calendar Section -->
             <div class="glass-card rounded-3xl p-4 sm:p-6">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <h2 class="text-lg font-bold text-slate-800">🗓️ ปฏิทินบันทึกเวลา</h2>
-                        <button type="button" onclick="openRosterModal()" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-semibold transition active:scale-95">
-                            📤 อัปโหลดตารางเวร
-                        </button>
-                    </div>
+                    <h2 class="text-lg font-bold text-slate-800">🗓️ ปฏิทินบันทึกเวลา</h2>
                     <div id="monthTabs" class="flex flex-wrap gap-1.5"></div>
                 </div>
-
-                <!-- Legend -->
                 <div class="flex flex-wrap gap-3 text-xs text-slate-600 mb-4">
                     <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500"></span> เข้างาน</span>
                     <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-sky-400"></span> วันหยุดประจำ</span>
                     <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-400"></span> ขอหยุดเพิ่ม (Request)</span>
                 </div>
-
-                <!-- Day Headers -->
                 <div class="grid grid-cols-7 gap-1.5 sm:gap-2 text-center text-xs font-semibold text-slate-400 mb-2">
                     <div>อา</div><div>จ</div><div>อ</div><div>พ</div><div>พฤ</div><div>ศ</div><div>ส</div>
                 </div>
-
-                <!-- Calendar Grid -->
                 <div id="calendarGrid" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
             </div>
         </div>
 
         <!-- ==================== TAB 2: FRIENDS BOARD ==================== -->
         <div id="tabBoardView" class="hidden space-y-5">
-            <!-- Cheers Received -->
             <div class="glass-card rounded-3xl p-5">
                 <h2 class="text-base font-bold text-slate-800 mb-3">💌 กำลังใจล่าสุดที่คุณได้รับ</h2>
                 <div id="cheersInbox" class="space-y-2 max-h-48 overflow-y-auto pr-1">
@@ -360,7 +371,6 @@
                 </div>
             </div>
 
-            <!-- Friends List -->
             <div class="glass-card rounded-3xl p-5">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
                     <div class="flex items-center gap-2">
@@ -368,10 +378,21 @@
                         <span id="friendsCount" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-600">0 คน</span>
                     </div>
                     <div class="relative w-full sm:w-64">
-                        <input type="text" id="friendSearchInput" oninput="renderFriendsBoard()" placeholder="🔍 พิมพ์ค้นหาชื่อ, ตำแหน่ง, โรงแรม..." class="w-full pl-3.5 pr-3.5 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400 outline-none text-sm bg-white">
+                        <input type="text" id="friendSearchInput" oninput="renderFriendsBoard()" placeholder="🔍 ค้นหาชื่อ, ตำแหน่ง, โรงแรม..." class="w-full pl-3.5 pr-3.5 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-400 outline-none text-sm bg-white">
                     </div>
                 </div>
                 <div id="friendsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 3: ADMIN FIREWORKS POS (HIDDEN FOR OTHERS) ==================== -->
+        <div id="tabFireworksView" class="hidden space-y-3">
+            <div class="glass-card rounded-3xl p-2 sm:p-3 overflow-hidden">
+                <div class="flex items-center justify-between px-3 py-2 mb-2">
+                    <div class="text-sm font-bold text-orange-700">🎆 โหมดลับแอดมิน: ระบบจดยอดขายพลุ (ออฟไลน์ในเครื่อง 100%)</div>
+                    <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800">เฉพาะ kong</span>
+                </div>
+                <iframe id="fireworksFrame" class="w-full rounded-2xl border border-slate-200 bg-[#0f172a]" style="height: 82vh; min-height: 620px;" title="ระบบจดยอดขายพลุ"></iframe>
             </div>
         </div>
     </div>
@@ -383,14 +404,12 @@
                 <h3 class="text-lg font-bold text-slate-900" id="modalDateTitle">วันที่</h3>
                 <button type="button" onclick="closeDayModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">×</button>
             </div>
-
             <div class="grid grid-cols-2 gap-2 mb-4">
                 <button type="button" onclick="setModalStatus('work')" data-status="work" class="status-btn py-2.5 rounded-xl border border-slate-200 text-sm font-semibold transition">✅ เข้างาน</button>
                 <button type="button" onclick="setModalStatus('off')" data-status="off" class="status-btn py-2.5 rounded-xl border border-slate-200 text-sm font-semibold transition">🛌 วันหยุดประจำ</button>
                 <button type="button" onclick="setModalStatus('request')" data-status="request" class="status-btn py-2.5 rounded-xl border border-slate-200 text-sm font-semibold transition">⭐ ขอหยุดเพิ่ม</button>
                 <button type="button" onclick="setModalStatus('')" data-status="" class="status-btn py-2.5 rounded-xl border border-slate-200 text-sm font-semibold transition">🗑️ ล้างสถานะ</button>
             </div>
-
             <div class="grid grid-cols-2 gap-3 mb-4">
                 <div>
                     <div class="flex justify-between items-center mb-1">
@@ -407,12 +426,10 @@
                     <input type="time" id="modalTimeOut" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
                 </div>
             </div>
-
             <div class="mb-4">
                 <label class="block text-xs font-semibold text-slate-600 mb-1">โน้ตสั้นๆ</label>
                 <textarea id="modalNote" rows="2" placeholder="เช่น วันนี้กะเช้า คนเยอะมากแต่สนุก!" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-emerald-400"></textarea>
             </div>
-
             <button type="button" onclick="saveDayEntry()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-sm transition">
                 บันทึกวันนี้
             </button>
@@ -468,40 +485,42 @@
         </div>
     </div>
 
-    <!-- ==================== ROSTER IMAGE MODAL ==================== -->
-    <div id="rosterModal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="glass-card w-full max-w-lg rounded-3xl p-6 animate-pop max-h-[90vh] overflow-y-auto">
+    <!-- ==================== ROSTER UPLOAD & VIEW MODAL ==================== -->
+    <div id="rosterModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[70] flex items-center justify-center p-4">
+        <div class="glass-card w-full max-w-2xl rounded-3xl p-5 sm:p-6 animate-pop max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-4">
-                <div>
-                    <h3 class="text-lg font-bold text-slate-900">🖼️ รูปตารางเวร (Duty Roster)</h3>
-                    <p class="text-xs text-slate-500">อัปโหลดรูปตารางเวรไว้ดูเองและแชร์ให้เพื่อนเห็นในบอร์ดเพื่อน</p>
-                </div>
+                <h3 class="text-lg font-bold text-slate-900" id="rosterModalTitle">🖼️ ตารางเวร</h3>
                 <button type="button" onclick="closeRosterModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">×</button>
             </div>
-
-            <label class="block border-2 border-dashed border-sky-300 bg-sky-50/50 hover:bg-sky-50 rounded-2xl p-5 text-center cursor-pointer transition mb-4">
-                <input type="file" id="rosterFileInput" accept="image/*" class="hidden" onchange="handleRosterImageSave(event)">
-                <div class="text-3xl mb-1.5">📸</div>
-                <div class="text-sm font-semibold text-sky-800">คลิกเพื่อเลือกรูปตารางเวร (.jpg, .png)</div>
-                <div class="text-xs text-slate-500 mt-1">ระบบจะย่อขนาดรูปให้อัตโนมัติเพื่อให้ส่งขึ้น Cloud ได้ไว</div>
-            </label>
-
-            <div id="rosterStatus" class="hidden mb-4 p-3 rounded-xl text-sm font-medium"></div>
-
-            <div id="rosterSavedWrap" class="hidden space-y-3">
-                <div class="text-xs font-semibold text-slate-700" id="rosterViewerTitle">รูปตารางเวรปัจจุบัน:</div>
-                <div class="rounded-2xl overflow-hidden border border-slate-200 bg-slate-50">
-                    <img id="rosterSavedImg" src="" alt="ตารางเวร" class="w-full h-auto max-h-[55vh] object-contain mx-auto">
-                </div>
-                <div class="flex gap-2">
-                    <button type="button" id="deleteRosterBtn" onclick="deleteMyRosterImage()" class="flex-1 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition">
-                        🗑️ ลบรูปตารางเวรของฉัน
-                    </button>
-                    <button type="button" onclick="closeRosterModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
-                        ปิดหน้าต่าง
-                    </button>
-                </div>
+            <div id="rosterUploadSection" class="space-y-3 mb-4">
+                <label class="block w-full border-2 border-dashed border-sky-300 bg-sky-50/70 hover:bg-sky-50 rounded-2xl p-5 text-center cursor-pointer transition">
+                    <div class="text-2xl mb-1">📤</div>
+                    <div class="text-sm font-semibold text-sky-800">เลือกรูปตารางเวร (ระบบจะบีบอัดให้อัตโนมัติ)</div>
+                    <div class="text-xs text-slate-500 mt-1">รองรับ JPG / PNG — อัปโหลดขึ้น Cloud ให้เพื่อนทุกคนดูได้</div>
+                    <input type="file" id="rosterFileInput" accept="image/*" onchange="handleRosterImageSelect(event)" class="hidden">
+                </label>
+                <div id="rosterUploadStatus" class="hidden text-xs font-medium px-3 py-2 rounded-xl"></div>
             </div>
+            <div id="rosterImageWrap" class="hidden text-center">
+                <img id="rosterPreviewImg" src="" alt="ตารางเวร" class="w-full h-auto rounded-2xl border border-slate-200 shadow-sm">
+                <button type="button" id="rosterDeleteBtn" onclick="deleteMyRosterImage()" class="hidden mt-3 px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition">
+                    🗑️ ลบรูปตารางเวรนี้
+                </button>
+            </div>
+            <div id="rosterEmptyMsg" class="hidden text-center py-8 text-sm text-slate-400">ยังไม่มีรูปตารางเวรที่อัปโหลดไว้ครับ</div>
+        </div>
+    </div>
+
+    <!-- ==================== MILESTONE CELEBRATION MODAL ==================== -->
+    <div id="milestoneModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[90] flex items-center justify-center p-4">
+        <div class="glass-card w-full max-w-sm rounded-3xl p-6 text-center animate-pop relative overflow-hidden">
+            <div class="mx-auto w-28 h-28 mb-4 flex items-center justify-center" id="milestoneSvgWrap"></div>
+            <div class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-2" id="milestoneBadge">MILESTONE</div>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 mb-2" id="milestoneTitle">เก่งมากเลย!</h3>
+            <p class="text-sm text-slate-600 leading-relaxed mb-5" id="milestoneMessage">ทุกวันที่ผ่านไปคือวันที่คุณเก่งขึ้น!</p>
+            <button type="button" onclick="closeMilestoneModal()" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-semibold shadow-md transition active:scale-95">
+                รับกำลังใจแล้ว ลุยต่อ! 🚀
+            </button>
         </div>
     </div>
 
@@ -509,9 +528,6 @@
     <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm font-medium px-5 py-2.5 rounded-full shadow-xl z-[100]"></div>
 
     <script>
-        // =========================================================================
-        // 🗄️ LOCAL STORAGE KEYS & CLOUD SYNC (JSONBIN.IO)
-        // =========================================================================
         var STORAGE_ACCOUNTS = 'hotel_accounts_v2';
         var STORAGE_SESSION  = 'hotel_active_session_v2';
         var STORAGE_CHEERS   = 'hotel_cheers_v2';
@@ -519,22 +535,11 @@
         var JSONBIN_BIN_ID = '6b2d255627a63f3294d82de4';
         var JSONBIN_MASTER_KEY = '$2a$10$Vpv2FXPVYhe7NAOaCXYQvuttwBBoiu7tO/p/fBOjHc.40knoljs9.';
         var JSONBIN_URL = 'https://api.jsonbin.io/v3/b/' + JSONBIN_BIN_ID;
+        var ADMIN_EMAILS = ['kong@hotel.app'];
+
         var _cloudPushTimer = null;
-
-        // ==================== ADMIN CONFIG ====================
-        var ADMIN_EMAILS = ['kong@hotel.app', 'kong'];
-        var originalAdminSession = null; // เก็บ session เดิมของแอดมินตอนสลับไปแก้บัญชีเพื่อน
-        function isAdmin() {
-            if (!currentUser) return false;
-            var email = String(currentUser.email || '').toLowerCase();
-            var name = String((userProfile && userProfile.name) || '').toLowerCase();
-            return ADMIN_EMAILS.indexOf(email) !== -1 || name === 'kong';
-        }
-        function isImpersonating() {
-            return !!originalAdminSession;
-        }
-
-        var currentUser = null; // { uid, email }
+        var adminRealUser = null;
+        var currentUser = null;
         var userProfile = {
             name: 'เชฟฝึกหัด',
             deptKey: 'kitchen',
@@ -543,7 +548,8 @@
             startDate: '2026-12-15',
             endDate: '2027-05-15',
             offPerMonth: 8,
-            maxReq: 5
+            maxReq: 5,
+            rosterImage: ''
         };
         var entries = {};
         var selectedMonthKey = '';
@@ -551,34 +557,27 @@
         var editingStatus = '';
         var toastTimer = null;
 
-        // ==================== CLOUD SYNC FUNCTIONS ====================
+        function isAdmin() {
+            var checkEmail = adminRealUser ? adminRealUser.email : (currentUser ? currentUser.email : '');
+            return ADMIN_EMAILS.indexOf((checkEmail || '').toLowerCase()) !== -1;
+        }
+
         function pullFromCloud(silent) {
-            return fetch(JSONBIN_URL + '/latest', {
-                headers: { 'X-Master-Key': JSONBIN_MASTER_KEY }
-            })
+            fetch(JSONBIN_URL + '/latest', { headers: { 'X-Master-Key': JSONBIN_MASTER_KEY } })
             .then(function(res) {
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 return res.json();
             })
             .then(function(data) {
                 var record = data.record || {};
-                var cloudAccounts = (record.accounts && typeof record.accounts === 'object') ? record.accounts : {};
-                var cloudCheers = Array.isArray(record.cheers) ? record.cheers : [];
-
-                var localAccounts = readJSON(STORAGE_ACCOUNTS, {});
-                var mergedAccounts = Object.assign({}, localAccounts, cloudAccounts);
-                var needPushBack = false;
-                for (var lk in localAccounts) {
-                    if (localAccounts.hasOwnProperty(lk) && !cloudAccounts[lk]) {
-                        needPushBack = true;
-                    }
+                if (record.accounts && typeof record.accounts === 'object') {
+                    writeJSON(STORAGE_ACCOUNTS, record.accounts);
                 }
-
-                writeJSON(STORAGE_ACCOUNTS, mergedAccounts);
-                writeJSON(STORAGE_CHEERS, cloudCheers.length ? cloudCheers : readJSON(STORAGE_CHEERS, []));
-
+                if (Array.isArray(record.cheers)) {
+                    writeJSON(STORAGE_CHEERS, record.cheers);
+                }
                 if (currentUser) {
-                    var acc = mergedAccounts[currentUser.email];
+                    var acc = (record.accounts || {})[currentUser.email];
                     if (acc) {
                         userProfile = Object.assign({}, userProfile, acc.profile || {});
                         entries = acc.entries || {};
@@ -589,15 +588,10 @@
                     renderFriendsBoard();
                     renderCheers();
                 }
-
-                if (needPushBack) pushToCloud();
                 if (!silent) showToast('ซิงก์ข้อมูลล่าสุดจาก Cloud เรียบร้อยแล้ว!');
-                return mergedAccounts;
             })
-            .catch(function(err) {
-                console.warn('Cloud pull error:', err);
+            .catch(function() {
                 if (!silent) showToast('ไม่สามารถดึงข้อมูลจาก Cloud ได้ ใช้ข้อมูลในเครื่องแทนครับ');
-                return readJSON(STORAGE_ACCOUNTS, {});
             });
         }
 
@@ -606,90 +600,43 @@
             _cloudPushTimer = setTimeout(function() {
                 var accounts = readJSON(STORAGE_ACCOUNTS, {});
                 var cheers = readJSON(STORAGE_CHEERS, []);
-                var bodyStr = JSON.stringify({ accounts: accounts, cheers: cheers });
                 fetch(JSONBIN_URL, {
                     method: 'PUT',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-Master-Key': JSONBIN_MASTER_KEY
-                    },
-                    body: bodyStr
-                }).then(function(res) {
+                    headers: { 'Content-Type': 'application/json', 'X-Master-Key': JSONBIN_MASTER_KEY },
+                    body: JSON.stringify({ accounts: accounts, cheers: cheers })
+                })
+                .then(function(res) {
                     if (!res.ok) throw new Error('HTTP ' + res.status);
-                    if (typeof onDone === 'function') onDone(true, bodyStr.length);
-                }).catch(function(err) {
-                    console.warn('Cloud push error:', err);
-                    if (typeof onDone === 'function') onDone(false, bodyStr.length, err);
+                    if (typeof onDone === 'function') onDone(true);
+                })
+                .catch(function(err) {
+                    if (typeof onDone === 'function') onDone(false, err);
                 });
-            }, 250);
+            }, 300);
         }
 
-        // ==================== QUOTES LIBRARY ====================
         var QUOTES = {
-            front: [
-                '🛎️ ยิ้มรับแขกได้ทั้งวัน เก่งมากเลยนะฟร้อน!',
-                '🛎️ เจอแขกยากแค่ไหนก็ผ่านมาได้ คุณคือด่านหน้าสุดแกร่งของโรงแรม!',
-                '🛎️ เสียงหวานๆ และรอยยิ้มของคุณทำให้แขกประทับใจไม่รู้ลืม',
-                '🛎️ วันนี้เช็กอิน-เช็กเอาต์ผ่านฉลุยแน่นอน สู้ๆ!',
-                '🛎️ ขอบคุณที่ใจเย็นและแก้ปัญหาเฉพาะหน้าได้อย่างมืออาชีพ'
-            ],
-            kitchen: [
-                '👨‍🍳 ร้อนหน่อย เหนื่อยหน่อย แต่อาหารทุกจานที่คุณทำคือความสุขของแขก!',
-                '👨‍🍳 ยืนทั้งกะขาล้าไหม พักจิบน้ำบ้างนะเชฟ!',
-                '👨‍🍳 ฝีมือของคุณพัฒนาขึ้นทุกวัน ฝึกจบไปเก่งแน่นอน!',
-                '👨‍🍳 มิส์ซองพลาสพร้อม ลุยกันเลยเชฟ!',
-                '👨‍🍳 เหนื่อยแค่ไหนก็ได้ประสบการณ์จริงติดตัวกลับไปเต็มๆ'
-            ],
-            fb: [
-                '🍽️ เดินเสิร์ฟทั้งวันดูแลเท้าด้วยนะ คนเก่งของห้องอาหาร!',
-                '🍽️ รอยยิ้มและบริการของคุณทำให้อาหารมื้อนี้พิเศษขึ้นเยอะเลย',
-                '🍽️ รีบร้อนแค่ไหนก็ยังมีสติ เก่งมากๆ เลย!',
-                '🍽️ เดี๋ยวก็ผ่านพ้นชั่วโมงพีคแล้ว อดทนอีกนิดนะ!'
-            ],
-            hk: [
-                '🛏️ ห้องสะอาดกริบเพราะมือคุณเลย เหนื่อยหน่อยแต่ภูมิใจได้เต็มที่!',
-                '🛏️ พับผ้าปูเตียงตึงเป๊ะทุกวัน สุดยอดฝีมือมาก!',
-                '🛏️ ยกของหนักระวังหลังด้วยนะ ดูแลตัวเองด้วย!'
-            ],
-            general: [
-                '💪 อีกนิดเดียวก็ได้พักแล้ว สู้ๆ นะ!',
-                '🌟 ทุกวันที่ผ่านไปคือวันที่คุณเก่งขึ้นกว่าเมื่อวาน',
-                '🔥 นับถอยหลังไปด้วยกัน คุณทำได้แน่นอน!',
-                '☕ เติมพลังหน่อยไหม เหนื่อยก็พัก แต่อย่าเพิ่งยอมแพ้นะ',
-                '🎉 ภูมิใจในตัวเองให้มากๆ ที่ตื่นมาสู้ในทุกๆ วัน'
-            ]
+            front: ['🛎️ ยิ้มรับแขกได้ทั้งวัน เก่งมากเลยนะฟร้อน!', '🛎️ เจอแขกยากแค่ไหนก็ผ่านมาได้ คุณคือด่านหน้าสุดแกร่ง!', '🛎️ วันนี้เช็กอิน-เช็กเอาต์ผ่านฉลุยแน่นอน สู้ๆ!'],
+            kitchen: ['👨‍🍳 ร้อนหน่อย เหนื่อยหน่อย แต่อาหารทุกจานที่คุณทำคือความสุขของแขก!', '👨‍🍳 ยืนทั้งกะขาล้าไหม พักจิบน้ำบ้างนะเชฟ!', '👨‍🍳 ฝีมือของคุณพัฒนาขึ้นทุกวัน ฝึกจบไปเก่งแน่นอน!'],
+            fb: ['🍽️ เดินเสิร์ฟทั้งวันดูแลเท้าด้วยนะ คนเก่งของห้องอาหาร!', '🍽️ รอยยิ้มและบริการของคุณทำให้อาหารมื้อนี้พิเศษขึ้นเยอะเลย!'],
+            hk: ['🛏️ ห้องสะอาดกริบเพราะมือคุณเลย เหนื่อยหน่อยแต่ภูมิใจได้เต็มที่!', '🛏️ ยกของหนักระวังหลังด้วยนะ ดูแลตัวเองด้วย!'],
+            general: ['💪 อีกนิดเดียวก็ได้พักแล้ว สู้ๆ นะ!', '🌟 ทุกวันที่ผ่านไปคือวันที่คุณเก่งขึ้นกว่าเมื่อวาน', '☕ เติมพลังหน่อยไหม เหนื่อยก็พัก แต่อย่าเพิ่งยอมแพ้นะ']
         };
 
-        // ==================== SAFE STORAGE HELPERS ====================
         function readJSON(key, fallback) {
-            try {
-                var raw = localStorage.getItem(key);
-                return raw ? JSON.parse(raw) : fallback;
-            } catch (e) {
-                return fallback;
-            }
+            try { var r = localStorage.getItem(key); return r ? JSON.parse(r) : fallback; } catch (e) { return fallback; }
         }
-
-        function writeJSON(key, value) {
-            try {
-                localStorage.setItem(key, JSON.stringify(value));
-            } catch (e) {
-                showToast('พื้นที่จัดเก็บเบราว์เซอร์เต็มหรือไม่พร้อมใช้งาน');
-            }
+        function writeJSON(key, val) {
+            try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
         }
-
-        // ==================== UI HELPERS ====================
         function showToast(msg) {
             var el = document.getElementById('toast');
             if (!el) return;
             el.textContent = msg;
             el.classList.remove('hidden');
             clearTimeout(toastTimer);
-            toastTimer = setTimeout(function() {
-                el.classList.add('hidden');
-            }, 2600);
+            toastTimer = setTimeout(function() { el.classList.add('hidden'); }, 2800);
         }
-
         function showAuthAlert(msg, isError) {
             var el = document.getElementById('authAlert');
             if (!el) return;
@@ -699,157 +646,90 @@
                 : 'mb-4 p-3 rounded-xl text-sm font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
             el.classList.remove('hidden');
         }
-
         function normalizeEmail(input) {
-            var trimmed = String(input || '').trim().toLowerCase();
-            if (trimmed.indexOf('@') !== -1) return trimmed;
-            var cleaned = trimmed.replace(/[^a-z0-9._-]/g, '') || 'user';
-            return cleaned + '@hotel.app';
+            var t = String(input || '').trim().toLowerCase();
+            if (t.indexOf('@') !== -1) return t;
+            return (t.replace(/[^a-z0-9._-]/g, '') || 'user') + '@hotel.app';
         }
-
-        function getDeptIcon(deptKey) {
-            var map = { front: '🛎️', kitchen: '👨‍🍳', fb: '🍽️', hk: '🛏️', general: '🏨' };
-            return map[deptKey] || '🏨';
+        function getDeptIcon(k) {
+            return ({ front: '🛎️', kitchen: '👨‍🍳', fb: '🍽️', hk: '🛏️', general: '🏨' })[k] || '🏨';
         }
-
         function formatDateStr(d) {
-            var y = d.getFullYear();
-            var m = String(d.getMonth() + 1).padStart(2, '0');
-            var day = String(d.getDate()).padStart(2, '0');
-            return y + '-' + m + '-' + day;
+            return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
         }
-
-        function escapeHtml(str) {
-            return String(str || '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
+        function escapeHtml(s) {
+            return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
-
-        function calcHours(timeIn, timeOut) {
-            if (!timeIn || !timeOut) return 0;
-            var p1 = timeIn.split(':');
-            var p2 = timeOut.split(':');
-            var h1 = Number(p1[0]), m1 = Number(p1[1]);
-            var h2 = Number(p2[0]), m2 = Number(p2[1]);
-            if (isNaN(h1) || isNaN(m1) || isNaN(h2) || isNaN(m2)) return 0;
-            var mins = (h2 * 60 + m2) - (h1 * 60 + m1);
-            if (mins < 0) mins += 24 * 60;
-            return mins / 60;
+        function calcHours(t1, t2) {
+            if (!t1 || !t2) return 0;
+            var p1 = t1.split(':'), p2 = t2.split(':');
+            var m = (Number(p2[0]) * 60 + Number(p2[1])) - (Number(p1[0]) * 60 + Number(p1[1]));
+            if (m < 0) m += 1440;
+            return isNaN(m) ? 0 : m / 60;
         }
-
         function fireConfetti() {
             var colors = ['#10b981', '#f59e0b', '#3b82f6', '#ec4899', '#8b5cf6'];
-            for (var i = 0; i < 32; i++) {
+            for (var i = 0; i < 28; i++) {
                 var div = document.createElement('div');
                 div.className = 'confetti-piece';
                 div.style.left = (Math.random() * 100) + 'vw';
                 div.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
-                div.style.animationDuration = (Math.random() * 1.5 + 1.2) + 's';
+                div.style.animationDuration = (Math.random() * 1.4 + 1.1) + 's';
                 div.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
                 document.body.appendChild(div);
-                (function(el) {
-                    setTimeout(function() { el.remove(); }, 3000);
-                })(div);
+                (function(el) { setTimeout(function() { el.remove(); }, 2800); })(div);
             }
         }
 
-        // ==================== AUTH HANDLERS ====================
         function switchAuthTab(tab) {
-            var loginForm = document.getElementById('loginForm');
-            var signupForm = document.getElementById('signupForm');
-            var loginBtn = document.getElementById('tabLoginBtn');
-            var signupBtn = document.getElementById('tabSignupBtn');
             document.getElementById('authAlert').classList.add('hidden');
-
-            if (tab === 'login') {
-                loginForm.classList.remove('hidden');
-                signupForm.classList.add('hidden');
-                loginBtn.className = 'flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all bg-white text-emerald-700 shadow-sm';
-                signupBtn.className = 'flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-500 hover:text-slate-700';
-            } else {
-                loginForm.classList.add('hidden');
-                signupForm.classList.remove('hidden');
-                signupBtn.className = 'flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all bg-white text-emerald-700 shadow-sm';
-                loginBtn.className = 'flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-500 hover:text-slate-700';
-            }
+            var isLogin = tab === 'login';
+            document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+            document.getElementById('signupForm').classList.toggle('hidden', isLogin);
+            document.getElementById('tabLoginBtn').className = isLogin ? 'flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all bg-white text-emerald-700 shadow-sm' : 'flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-500 hover:text-slate-700';
+            document.getElementById('tabSignupBtn').className = !isLogin ? 'flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all bg-white text-emerald-700 shadow-sm' : 'flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-500 hover:text-slate-700';
         }
-
-        function toggleOtherPosition(selectId, wrapId) {
-            var val = document.getElementById(selectId).value;
-            var wrap = document.getElementById(wrapId);
-            if (val.slice(-6) === '|OTHER') wrap.classList.remove('hidden');
-            else wrap.classList.add('hidden');
+        function toggleOtherPosition(selId, wrapId) {
+            document.getElementById(wrapId).classList.toggle('hidden', document.getElementById(selId).value.slice(-6) !== '|OTHER');
         }
-
         function handleLogin(e) {
             e.preventDefault();
-            var rawId = document.getElementById('loginIdentifier').value;
-            var password = document.getElementById('loginPassword').value;
-            var email = normalizeEmail(rawId);
-            var btn = document.getElementById('loginSubmitBtn');
-            var origText = btn ? btn.textContent : 'เข้าสู่ระบบ';
-            if (btn) { btn.disabled = true; btn.textContent = 'กำลังเช็กข้อมูลจาก Cloud...'; }
-
-            pullFromCloud(true).then(function(accounts) {
-                if (btn) { btn.disabled = false; btn.textContent = origText; }
-                var acc = (accounts && accounts[email]) ? accounts[email] : readJSON(STORAGE_ACCOUNTS, {})[email];
-                if (acc && acc.password === password) {
-                    currentUser = { uid: acc.uid, email: email };
-                    userProfile = Object.assign({}, userProfile, acc.profile || {});
-                    entries = acc.entries || {};
-                    writeJSON(STORAGE_SESSION, { uid: acc.uid, email: email });
-                    enterApp();
-                } else {
-                    showAuthAlert('ไม่พบบัญชีหรือรหัสผ่านไม่ถูกต้อง (กดแท็บ "สมัครสมาชิกใหม่" เพื่อเริ่มต้นได้เลยครับ)');
-                }
-            }).catch(function() {
-                if (btn) { btn.disabled = false; btn.textContent = origText; }
-                var acc = readJSON(STORAGE_ACCOUNTS, {})[email];
-                if (acc && acc.password === password) {
-                    currentUser = { uid: acc.uid, email: email };
-                    userProfile = Object.assign({}, userProfile, acc.profile || {});
-                    entries = acc.entries || {};
-                    writeJSON(STORAGE_SESSION, { uid: acc.uid, email: email });
-                    enterApp();
-                } else {
-                    showAuthAlert('เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองใหม่อีกครั้งครับ');
-                }
-            });
+            var email = normalizeEmail(document.getElementById('loginIdentifier').value);
+            var pw = document.getElementById('loginPassword').value;
+            var accounts = readJSON(STORAGE_ACCOUNTS, {});
+            var acc = accounts[email];
+            if (acc && acc.password === pw) {
+                currentUser = { uid: acc.uid, email: email };
+                userProfile = Object.assign({}, userProfile, acc.profile || {});
+                entries = acc.entries || {};
+                adminRealUser = null;
+                writeJSON(STORAGE_SESSION, { uid: acc.uid, email: email });
+                enterApp();
+            } else {
+                showAuthAlert('ไม่พบบัญชีหรือรหัสผ่านไม่ถูกต้องครับ');
+            }
         }
-
         function handleSignup(e) {
             e.preventDefault();
             var name = document.getElementById('signupName').value.trim();
-            var rawId = document.getElementById('signupIdentifier').value;
-            var password = document.getElementById('signupPassword').value;
+            var email = normalizeEmail(document.getElementById('signupIdentifier').value);
+            var pw = document.getElementById('signupPassword').value;
             var posVal = document.getElementById('signupPosition').value;
             var otherPos = document.getElementById('signupOtherPosition').value.trim();
             var hotel = document.getElementById('signupHotel').value.trim() || 'โรงแรมฝึกงาน';
             var startDate = document.getElementById('signupStart').value;
             var endDate = document.getElementById('signupEnd').value;
-
-            if (!posVal) { showAuthAlert('กรุณาเลือกตำแหน่งงานในโรงแรม'); return; }
-            if (startDate > endDate) { showAuthAlert('วันเริ่มฝึกงานต้องไม่เกินวันจบฝึกงานครับ'); return; }
-
-            var parts = posVal.split('|');
-            var deptKey = parts[0];
-            var position = parts[1] === 'OTHER' ? (otherPos || 'พนักงานโรงแรม') : parts[1];
-            var email = normalizeEmail(rawId);
-
+            if (!posVal) { showAuthAlert('กรุณาเลือกตำแหน่งงาน'); return; }
+            if (startDate > endDate) { showAuthAlert('วันเริ่มต้องไม่เกินวันจบ'); return; }
             var accounts = readJSON(STORAGE_ACCOUNTS, {});
-            if (accounts[email]) { showAuthAlert('ชื่อผู้ใช้หรืออีเมลนี้ถูกสมัครไว้แล้ว กรุณาเข้าสู่ระบบครับ'); return; }
-
-            userProfile = {
-                name: name, deptKey: deptKey, position: position, hotel: hotel,
-                startDate: startDate, endDate: endDate, offPerMonth: 8, maxReq: 5
-            };
+            if (accounts[email]) { showAuthAlert('บัญชีนี้ถูกสมัครไว้แล้วครับ'); return; }
+            var parts = posVal.split('|');
+            userProfile = { name: name, deptKey: parts[0], position: parts[1] === 'OTHER' ? (otherPos || 'พนักงานโรงแรม') : parts[1], hotel: hotel, startDate: startDate, endDate: endDate, offPerMonth: 8, maxReq: 5, rosterImage: '' };
             entries = {};
             var uid = 'local-' + Date.now();
             currentUser = { uid: uid, email: email };
-            accounts[email] = { uid: uid, password: password, profile: userProfile, entries: entries };
+            adminRealUser = null;
+            accounts[email] = { uid: uid, password: pw, profile: userProfile, entries: entries };
             writeJSON(STORAGE_ACCOUNTS, accounts);
             writeJSON(STORAGE_SESSION, { uid: uid, email: email });
             pushToCloud();
@@ -857,82 +737,52 @@
             fireConfetti();
             showToast('สมัครสมาชิกสำเร็จ! ยินดีต้อนรับ ' + name);
         }
-
         function handleLogout() {
             localStorage.removeItem(STORAGE_SESSION);
             currentUser = null;
+            adminRealUser = null;
             document.getElementById('appScreen').classList.add('hidden');
             document.getElementById('authScreen').classList.remove('hidden');
         }
-
-        // ==================== DATA SYNC ====================
-        function saveUserData() {
+        function saveUserData(onDone) {
             if (!currentUser) return;
             var accounts = readJSON(STORAGE_ACCOUNTS, {});
-            var email = currentUser.email;
-            if (email && accounts[email]) {
-                accounts[email].profile = userProfile;
-                accounts[email].entries = entries;
-            } else {
-                var found = false;
-                for (var key in accounts) {
-                    if (accounts[key].uid === currentUser.uid) {
-                        accounts[key].profile = userProfile;
-                        accounts[key].entries = entries;
-                        found = true;
-                        break;
-                    }
-                }
-                if (!found && email) {
-                    accounts[email] = { uid: currentUser.uid, password: '', profile: userProfile, entries: entries };
-                }
+            if (accounts[currentUser.email]) {
+                accounts[currentUser.email].profile = userProfile;
+                accounts[currentUser.email].entries = entries;
             }
             writeJSON(STORAGE_ACCOUNTS, accounts);
-            writeJSON(STORAGE_SESSION, { uid: currentUser.uid, email: currentUser.email });
-            pushToCloud();
+            pushToCloud(onDone);
         }
 
-        // ==================== STATS ====================
-        function computeStats(profileObj, entriesObj) {
-            var p = profileObj || userProfile;
-            var entMap = entriesObj || entries;
-
+        function computeStats(pObj, eObj) {
+            var p = pObj || userProfile;
+            var entMap = eObj || entries;
             var start = new Date(p.startDate + 'T00:00:00');
             var end = new Date(p.endDate + 'T00:00:00');
-            var today = new Date();
-            today.setHours(0, 0, 0, 0);
-
+            var today = new Date(); today.setHours(0, 0, 0, 0);
             var totalDays = Math.max(1, Math.round((end - start) / 86400000) + 1);
-            var monthsApprox = totalDays / 30.4;
-            var offPerMonth = Number(p.offPerMonth);
-            if (isNaN(offPerMonth) || offPerMonth < 0) offPerMonth = 8;
-            var estTotalOff = Math.round(monthsApprox * offPerMonth);
-
+            var offPerMonth = Number(p.offPerMonth); if (isNaN(offPerMonth) || offPerMonth < 0) offPerMonth = 8;
+            var estTotalOff = Math.round((totalDays / 30.4) * offPerMonth);
             var worked = 0, off = 0, req = 0, hours = 0;
-            for (var dStr in entMap) {
-                if (!entMap.hasOwnProperty(dStr)) continue;
-                var ent = entMap[dStr];
-                if (!ent) continue;
+            for (var k in entMap) {
+                if (!entMap.hasOwnProperty(k)) continue;
+                var ent = entMap[k]; if (!ent) continue;
                 if (ent.status === 'work') worked++;
                 else if (ent.status === 'off') off++;
                 else if (ent.status === 'request') req++;
                 hours += calcHours(ent.timeIn, ent.timeOut);
             }
-
             var markedTotal = worked + off + req;
             var workTarget = Math.max(1, totalDays - estTotalOff - req);
-            var pctAll = Math.min(100, (markedTotal / totalDays) * 100);
-            var pctWork = Math.min(100, (worked / workTarget) * 100);
-
-            var calRemain = Math.max(0, Math.round((end - today) / 86400000));
-            var offRemain = Math.max(0, estTotalOff - off);
-            var realRemain = Math.max(0, workTarget - worked);
-
             return {
-                totalDays: totalDays, worked: worked, off: off, req: req,
-                markedTotal: markedTotal, workTarget: workTarget, estTotalOff: estTotalOff,
-                pctAll: Number(pctAll.toFixed(1)), pctWork: Number(pctWork.toFixed(1)),
-                calRemain: calRemain, offRemain: offRemain, realRemain: realRemain,
+                totalDays: totalDays, worked: worked, off: off, req: req, markedTotal: markedTotal,
+                workTarget: workTarget, estTotalOff: estTotalOff,
+                pctAll: Number(Math.min(100, (markedTotal / totalDays) * 100).toFixed(1)),
+                pctWork: Number(Math.min(100, (worked / workTarget) * 100).toFixed(1)),
+                calRemain: Math.max(0, Math.round((end - today) / 86400000)),
+                offRemain: Math.max(0, estTotalOff - off),
+                realRemain: Math.max(0, workTarget - worked),
                 hours: Number(hours.toFixed(1))
             };
         }
@@ -942,36 +792,105 @@
             document.getElementById('allDaysText').textContent = s.markedTotal + ' จาก ' + s.totalDays + ' วัน (เข้างาน ' + s.worked + ' + หยุด ' + s.off + ' + ขอหยุด ' + s.req + ')';
             document.getElementById('allDaysPct').textContent = s.pctAll + '%';
             document.getElementById('allDaysBar').style.width = s.pctAll + '%';
-
             document.getElementById('workDaysText').textContent = s.worked + ' จาก ' + s.workTarget + ' วันทำงานจริง';
             document.getElementById('workDaysPct').textContent = s.pctWork + '%';
             document.getElementById('workDaysBar').style.width = s.pctWork + '%';
-
             document.getElementById('kpiWorked').textContent = s.worked;
             document.getElementById('kpiHours').textContent = 'สะสม ' + s.hours + ' ชม. • หยุด ' + s.off + ' วัน';
             document.getElementById('kpiCalRemain').textContent = s.calRemain;
             document.getElementById('kpiTotalDays').textContent = 'รวมทั้งหมด ' + s.totalDays + ' วัน';
             document.getElementById('kpiRealRemain').textContent = s.realRemain;
             document.getElementById('kpiOffSub').textContent = 'หักหยุดเหลือ ' + s.offRemain + ' วัน (' + userProfile.offPerMonth + ' วัน/เดือน)';
-
             var maxReq = Number(userProfile.maxReq) || 0;
             var reqRemain = Math.max(0, maxReq - s.req);
             document.getElementById('kpiReqUsed').textContent = s.req;
             document.getElementById('kpiReqMax').textContent = maxReq;
-            var reqRemainEl = document.getElementById('kpiReqRemain');
-            var reqCard = document.getElementById('kpiReqCard');
+            var el = document.getElementById('kpiReqRemain'), card = document.getElementById('kpiReqCard');
             if (s.req >= maxReq && maxReq > 0) {
-                reqRemainEl.textContent = '⚠️ ใช้ครบโควตาแล้ว!';
-                reqRemainEl.className = 'text-xs font-semibold text-rose-600 mt-1';
-                reqCard.className = 'glass-card rounded-3xl p-4 sm:p-5 border-rose-200 bg-rose-50/70';
+                el.textContent = '⚠️ ใช้ครบโควตาแล้ว!'; el.className = 'text-xs font-semibold text-rose-600 mt-1';
+                card.className = 'glass-card glass-card-hover rounded-3xl p-4 sm:p-5 border-rose-200 bg-rose-50/70';
             } else {
-                reqRemainEl.textContent = 'คงเหลือ ' + reqRemain + ' วัน';
-                reqRemainEl.className = 'text-xs text-amber-700 mt-1';
-                reqCard.className = 'glass-card rounded-3xl p-4 sm:p-5';
+                el.textContent = 'คงเหลือ ' + reqRemain + ' วัน'; el.className = 'text-xs text-amber-700 mt-1';
+                card.className = 'glass-card glass-card-hover rounded-3xl p-4 sm:p-5';
             }
+            updateMilestoneBanner(s);
         }
 
-        // ==================== APP RENDER ====================
+        // ==================== MILESTONE CELEBRATION SYSTEM ====================
+        function getDynamicMilestones(workTarget) {
+            var t = Math.max(1, Number(workTarget) || 1);
+            return [
+                { pct: 0,  days: 1,                    badge: 'DAY 1 UNLOCKED',   icon: '🌱', title: 'ก้าวแรกสำเร็จแล้ว!', msg: 'ยินดีด้วยกับวันแรกของการฝึกงาน! จุดเริ่มต้นที่กล้าหาญคือครึ่งหนึ่งของความสำเร็จ สู้ๆ นะ!', colorA: '#10b981', colorB: '#0d9488' },
+                { pct: 25, days: Math.ceil(t * 0.25),  badge: '25% COMPLETED',    icon: '🔥', title: 'ผ่านไป 1 ใน 4 แล้ว!', msg: 'คุณทำได้ดีมาก! ปรับตัวได้แล้วและกำลังเดินหน้าได้อย่างมั่นคง พักจิบน้ำบ้างนะ!', colorA: '#f59e0b', colorB: '#ea580c' },
+                { pct: 50, days: Math.ceil(t * 0.50),  badge: '50% HALFWAY',      icon: '🏅', title: 'ครึ่งทางแล้ว!! เก่งมาก!', msg: 'ผ่านมาครึ่งหนึ่งของการฝึกงานแล้วนะคนเก่ง! ประสบการณ์ที่ผ่านมาคุ้มค่ามาก อีกครึ่งทางก็ถึงเส้นชัยแล้ว!', colorA: '#10b981', colorB: '#0ea5e9' },
+                { pct: 75, days: Math.ceil(t * 0.75),  badge: '75% ALMOST THERE', icon: '💎', title: 'ผ่านไป 75% แล้ว!', msg: 'อีกนิดเดียวเท่านั้น! คุณอึดและเก่งมากๆ เลย อีก 1 ใน 4 ก็จะได้ฉลองจบฝึกงานแล้ว!', colorA: '#6366f1', colorB: '#a855f7' },
+                { pct: 90, days: Math.ceil(t * 0.90),  badge: '90% FINAL LAP',    icon: '🚀', title: 'โค้งสุดท้าย 90% แล้ว!', msg: 'ใกล้ถึงเส้นชัยแล้ว!! ขอปรบมือให้ดังๆ สำหรับความอดทนและความพยายามตลอดมานะครับ!', colorA: '#0ea5e9', colorB: '#6366f1' }
+            ];
+        }
+        function buildMilestoneSvg(icon, cA, cB) {
+            return '<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-lg" xmlns="http://www.w3.org/2000/svg">' +
+                '<defs><linearGradient id="mGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="' + cA + '"/><stop offset="100%" stop-color="' + cB + '"/></linearGradient></defs>' +
+                '<circle cx="60" cy="60" r="54" fill="url(#mGrad)" opacity="0.18"/>' +
+                '<circle cx="60" cy="60" r="42" fill="url(#mGrad)"/>' +
+                '<circle cx="60" cy="60" r="36" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2" stroke-dasharray="5 4"/>' +
+                '<text x="60" y="72" text-anchor="middle" font-size="38">' + icon + '</text></svg>';
+        }
+        function updateMilestoneBanner(s) {
+            var t = document.getElementById('milestoneBannerTitle'), sub = document.getElementById('milestoneBannerSub'), ic = document.getElementById('milestoneBannerIcon');
+            if (!t || !sub || !ic) return;
+            if (s.realRemain <= 0 && s.worked > 0) {
+                ic.textContent = '🎓'; t.textContent = 'ยินดีด้วย! คุณฝึกงานครบแล้ว 🎉'; sub.textContent = 'กดปุ่ม "ดูการ์ด" เพื่อเปิดการ์ดจบการฝึกงานได้เลย'; return;
+            }
+            if (s.realRemain <= 7 && s.worked > 0) {
+                ic.textContent = '⏳'; t.textContent = 'โค้งสุดท้าย! เหลือทำงานจริงอีก ' + s.realRemain + ' วัน'; sub.textContent = 'อีกนิดเดียวก็ได้พักยาวแล้ว สู้ๆ นะ!'; return;
+            }
+            var list = getDynamicMilestones(s.workTarget), nextM = null;
+            for (var i = 0; i < list.length; i++) { if (s.worked < list[i].days) { nextM = list[i]; break; } }
+            if (nextM) {
+                ic.textContent = nextM.icon;
+                t.textContent = 'หมุดหมายถัดไป: ' + (nextM.pct ? nextM.pct + '% (' + nextM.days + ' วัน)' : 'วันแรก');
+                sub.textContent = 'อีกแค่ ' + (nextM.days - s.worked) + ' วันก็จะปลดล็อก "' + nextM.title + '"';
+            } else {
+                ic.textContent = '🏆'; t.textContent = 'กำลังเข้าสู่เส้นชัย (' + s.worked + ' / ' + s.workTarget + ' วัน)'; sub.textContent = 'เหลือวันทำงานจริงอีก ' + s.realRemain + ' วัน สู้ๆ นะ!';
+            }
+        }
+        function openMilestoneModal(badge, icon, title, msg, cA, cB) {
+            document.getElementById('milestoneBadge').textContent = badge;
+            document.getElementById('milestoneTitle').textContent = title;
+            document.getElementById('milestoneMessage').textContent = msg;
+            document.getElementById('milestoneSvgWrap').innerHTML = buildMilestoneSvg(icon, cA || '#10b981', cB || '#0d9488');
+            document.getElementById('milestoneModal').classList.remove('hidden');
+            fireConfetti();
+        }
+        function closeMilestoneModal() { document.getElementById('milestoneModal').classList.add('hidden'); }
+        function previewCurrentMilestone() {
+            var s = computeStats();
+            if (s.realRemain <= 0 && s.worked > 0) {
+                openMilestoneModal('GRADUATED! 100%', '🎓', 'ยินดีด้วย! จบการฝึกงานแล้ว!', 'คุณเก่งมากจริงๆ ที่อดทนและเรียนรู้มาตลอดการฝึกงาน ขอให้โชคดีกับเส้นทางสายโรงแรมต่อไปนะ!', '#f59e0b', '#ec4899'); return;
+            }
+            if (s.realRemain <= 7 && s.worked > 0) {
+                openMilestoneModal('FINAL COUNTDOWN', '⏳', 'เหลืออีก ' + s.realRemain + ' วันสุดท้าย!', 'อีกนิดเดียวเท่านั้น! กอดตัวเองแน่นๆ เก็บเกี่ยวความทรงจำดีๆ ในช่วงโค้งสุดท้ายให้เต็มที่นะ!', '#0ea5e9', '#6366f1'); return;
+            }
+            var list = getDynamicMilestones(s.workTarget), reached = list[0];
+            for (var i = 0; i < list.length; i++) { if (s.worked >= list[i].days) reached = list[i]; }
+            if (s.worked === 0) openMilestoneModal('READY TO GO', '✨', 'พร้อมลุยแล้วหรือยัง!', 'กดปุ่ม "✅ ติ๊กวันนี้" เพื่อบันทึกวันแรกและปลดล็อกการ์ดกำลังใจได้เลย!', '#10b981', '#0d9488');
+            else openMilestoneModal(reached.badge, reached.icon, reached.title, reached.msg, reached.colorA, reached.colorB);
+        }
+        function checkAndCelebrateMilestone(prevWorked) {
+            var s = computeStats();
+            if (s.worked <= prevWorked) return;
+            if (s.realRemain <= 0) { openMilestoneModal('GRADUATED! 100%', '🎓', 'ยินดีด้วย! วันสุดท้ายแล้ว!', 'คุณทำได้แล้ว!! ภูมิใจในตัวเองให้สุดๆ เลยนะ!', '#f59e0b', '#ec4899'); return; }
+            var list = getDynamicMilestones(s.workTarget);
+            for (var i = 0; i < list.length; i++) {
+                var m = list[i];
+                if (prevWorked < m.days && s.worked >= m.days) { openMilestoneModal(m.badge, m.icon, m.title, m.msg, m.colorA, m.colorB); return; }
+            }
+            if (s.realRemain === 7 || s.realRemain === 3 || s.realRemain === 1) {
+                openMilestoneModal('FINAL ' + s.realRemain + ' DAYS', '⏳', 'โค้งสุดท้าย! เหลืออีก ' + s.realRemain + ' วัน!', 'ใกล้ถึงวันสุดท้ายแล้ว อดทนอีกนิดเดียวนะคนเก่ง!', '#f59e0b', '#ef4444'); return;
+            }
+            randomQuote('mine');
+        }
+
         function enterApp() {
             document.getElementById('authScreen').classList.add('hidden');
             document.getElementById('appScreen').classList.remove('hidden');
@@ -983,140 +902,443 @@
             renderFriendsBoard();
             renderCheers();
         }
-
         function updateHeader() {
             document.getElementById('headerDeptIcon').textContent = getDeptIcon(userProfile.deptKey);
-            document.getElementById('headerGreeting').textContent = (isImpersonating() ? 'กำลังจัดการ: ' : 'สู้ๆ นะ ') + userProfile.name + '!';
-            document.getElementById('headerPositionBadge').textContent = userProfile.position + (isImpersonating() ? ' • 🛠️ ADMIN EDIT MODE' : (isAdmin() ? ' • 👑 ADMIN' : ''));
+            document.getElementById('headerGreeting').textContent = 'สู้ๆ นะ ' + userProfile.name + '!';
+            document.getElementById('headerPositionBadge').textContent = userProfile.position;
             document.getElementById('headerSubtitle').textContent = userProfile.hotel + ' • ' + userProfile.startDate + ' ถึง ' + userProfile.endDate;
-
-            var backBtn = document.getElementById('adminBackBtn');
-            if (isImpersonating()) {
-                if (!backBtn) {
-                    backBtn = document.createElement('button');
-                    backBtn.id = 'adminBackBtn';
-                    backBtn.type = 'button';
-                    backBtn.onclick = returnToAdmin;
-                    backBtn.className = 'px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold shadow-sm transition';
-                    backBtn.textContent = '🔙 กลับบัญชีแอดมิน (kong)';
-                    var headerEl = document.querySelector('header .flex.flex-wrap.items-center.gap-2');
-                    if (headerEl) headerEl.insertBefore(backBtn, headerEl.firstChild);
-                }
-                backBtn.classList.remove('hidden');
-            } else if (backBtn) {
-                backBtn.classList.add('hidden');
-            }
+            document.getElementById('headerAdminBadge').classList.toggle('hidden', !isAdmin());
+            document.getElementById('adminBackBtn').classList.toggle('hidden', !adminRealUser);
+            var fwBtn = document.getElementById('navFireworksBtn');
+            if (fwBtn) fwBtn.classList.toggle('hidden', !isAdmin());
         }
-
         function switchMainTab(tab) {
-            var myView = document.getElementById('tabMyView');
-            var boardView = document.getElementById('tabBoardView');
-            var myBtn = document.getElementById('navMyBtn');
-            var boardBtn = document.getElementById('navBoardBtn');
+            if (tab === 'fireworks' && !isAdmin()) return;
+            var isMy = tab === 'my';
+            var isBoard = tab === 'board';
+            var isFw = tab === 'fireworks';
+            document.getElementById('tabMyView').classList.toggle('hidden', !isMy);
+            document.getElementById('tabBoardView').classList.toggle('hidden', !isBoard);
+            var fwView = document.getElementById('tabFireworksView');
+            if (fwView) fwView.classList.toggle('hidden', !isFw);
 
-            if (tab === 'my') {
-                myView.classList.remove('hidden');
-                boardView.classList.add('hidden');
-                myBtn.className = 'px-5 py-2.5 rounded-2xl font-semibold text-sm transition-all bg-emerald-600 text-white shadow-md';
-                boardBtn.className = 'px-5 py-2.5 rounded-2xl font-semibold text-sm transition-all bg-white/80 text-slate-600 hover:bg-white shadow-sm';
-            } else {
-                myView.classList.add('hidden');
-                boardView.classList.remove('hidden');
-                boardBtn.className = 'px-5 py-2.5 rounded-2xl font-semibold text-sm transition-all bg-emerald-600 text-white shadow-md';
-                myBtn.className = 'px-5 py-2.5 rounded-2xl font-semibold text-sm transition-all bg-white/80 text-slate-600 hover:bg-white shadow-sm';
-                renderFriendsBoard();
-                renderCheers();
-                pullFromCloud(true);
+            document.getElementById('navMyBtn').className = isMy ? 'px-5 py-2.5 rounded-2xl font-semibold text-sm transition-all bg-emerald-600 text-white shadow-md' : 'px-5 py-2.5 rounded-2xl font-semibold text-sm transition-all bg-white/80 text-slate-600 hover:bg-white shadow-sm';
+            document.getElementById('navBoardBtn').className = isBoard ? 'px-5 py-2.5 rounded-2xl font-semibold text-sm transition-all bg-emerald-600 text-white shadow-md' : 'px-5 py-2.5 rounded-2xl font-semibold text-sm transition-all bg-white/80 text-slate-600 hover:bg-white shadow-sm';
+            var fwBtn = document.getElementById('navFireworksBtn');
+            if (fwBtn) {
+                fwBtn.className = (isAdmin() ? '' : 'hidden ') + (isFw
+                    ? 'px-5 py-2.5 rounded-2xl font-semibold text-sm transition-all bg-orange-500 text-white shadow-md'
+                    : 'px-5 py-2.5 rounded-2xl font-semibold text-sm transition-all bg-white/80 text-orange-600 hover:bg-orange-50 border border-orange-200 shadow-sm');
             }
+            if (isBoard) { pullFromCloud(true); renderFriendsBoard(); renderCheers(); }
+            if (isFw) { loadFireworksFrame(); }
         }
 
+        // ==================== ADMIN FIREWORKS POS LOADER ====================
+        var _fireworksLoaded = false;
+        function loadFireworksFrame() {
+            if (_fireworksLoaded) return;
+            var frame = document.getElementById('fireworksFrame');
+            if (!frame) return;
+            frame.srcdoc = getFireworksHtml();
+            _fireworksLoaded = true;
+        }
+        function getFireworksHtml() {
+            return `<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ระบบจดยอดขายพลุ - ออฟไลน์</title>
+<style>
+  :root {
+    --bg: #0f172a; --surface: #1e293b; --surface-2: #334155; --border: #334155;
+    --text: #f8fafc; --text-muted: #94a3b8; --accent: #f97316; --accent-hover: #ea580c;
+    --green: #10b981; --green-soft: rgba(16, 185, 129, 0.15);
+    --red: #ef4444; --red-soft: rgba(239, 68, 68, 0.15);
+    --blue: #3b82f6; --blue-soft: rgba(59, 130, 246, 0.15);
+    --gold: #f59e0b; --radius: 14px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Sarabun", "Noto Sans Thai", sans-serif; background: var(--bg); color: var(--text); line-height: 1.45; padding-bottom: 84px; }
+  .container { max-width: 960px; margin: 0 auto; padding: 16px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-icon { width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(135deg, #f97316, #f59e0b); display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.35); }
+  h1 { font-size: 20px; margin: 0; font-weight: 700; }
+  .subtitle { font-size: 12px; color: var(--text-muted); margin: 0; }
+  .badge-offline { font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--green-soft); color: var(--green); border: 1px solid rgba(16, 185, 129, 0.3); }
+  .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+  @media (min-width: 640px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); gap: 12px; } }
+  .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
+  .kpi-label { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+  .kpi-value { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+  .kpi-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .text-green { color: var(--green); } .text-orange { color: var(--accent); } .text-blue { color: var(--blue); } .text-gold { color: var(--gold); } .text-red { color: var(--red); }
+  .breakeven-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 16px; }
+  .breakeven-top { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px; gap: 8px; }
+  .progress-track { width: 100%; height: 10px; background: var(--bg); border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #f97316, #f59e0b); border-radius: 999px; transition: width 0.3s ease; }
+  .progress-fill.done { background: linear-gradient(90deg, #10b981, #34d399); }
+  .nav-tabs { display: flex; gap: 6px; background: var(--surface); padding: 6px; border-radius: var(--radius); border: 1px solid var(--border); margin-bottom: 16px; }
+  .tab-btn { flex: 1; border: none; background: transparent; color: var(--text-muted); font-size: 14px; font-weight: 600; padding: 10px 8px; border-radius: 10px; cursor: pointer; transition: all 0.2s; font-family: inherit; }
+  .tab-btn.active { background: var(--accent); color: #fff; box-shadow: 0 2px 8px rgba(249, 115, 22, 0.3); }
+  .controls { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+  @media (min-width: 640px) { .controls { flex-direction: row; align-items: center; justify-content: space-between; } }
+  .search-input { width: 100%; max-width: 320px; background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 10px 14px; border-radius: 10px; font-size: 14px; outline: none; font-family: inherit; }
+  .search-input:focus { border-color: var(--accent); }
+  .filter-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+  .pill { white-space: nowrap; border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; }
+  .pill.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .product-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 640px) { .product-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; } }
+  .product-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+  .product-card.sold-out { opacity: 0.6; border-color: rgba(16, 185, 129, 0.35); }
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .item-name { font-size: 16px; font-weight: 700; margin: 0 0 4px 0; }
+  .item-meta { font-size: 12px; color: var(--text-muted); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .bill-tag { background: var(--bg); padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; color: var(--text-muted); }
+  .stock-badge { text-align: right; white-space: nowrap; }
+  .stock-count { font-size: 16px; font-weight: 700; }
+  .stock-label { font-size: 11px; color: var(--text-muted); }
+  .price-row { display: flex; gap: 8px; flex-wrap: wrap; font-size: 12px; }
+  .price-chip { background: rgba(255, 255, 255, 0.05); padding: 4px 9px; border-radius: 8px; color: var(--text); }
+  .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .btn { border: none; border-radius: 10px; padding: 10px 12px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-pack { background: var(--blue-soft); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+  .btn-custom { background: var(--surface-2); color: var(--text); grid-column: span 2; padding: 8px 12px; font-size: 12px; font-weight: 600; }
+  .btn-danger { background: var(--red-soft); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+  .btn-success { background: var(--green-soft); color: var(--green); border: 1px solid rgba(16, 185, 129, 0.3); }
+  .history-list { display: flex; flex-direction: column; gap: 8px; }
+  .history-item { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .history-info h4 { margin: 0 0 2px 0; font-size: 14px; }
+  .history-meta { font-size: 12px; color: var(--text-muted); }
+  .history-right { display: flex; align-items: center; gap: 10px; text-align: right; }
+  .history-price { font-size: 15px; font-weight: 700; color: var(--green); }
+  .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+  .settings-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
+  .settings-card h3 { margin: 0 0 8px 0; font-size: 16px; }
+  .settings-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .price-edit-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .price-edit-row:last-child { border-bottom: none; }
+  .num-input { width: 84px; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 6px 8px; border-radius: 8px; text-align: right; font-size: 14px; font-family: inherit; }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+  .modal-backdrop.open { display: flex; }
+  .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; width: 100%; max-width: 380px; }
+  .modal h3 { margin: 0 0 4px 0; font-size: 18px; }
+  .modal-sub { font-size: 13px; color: var(--text-muted); margin: 0 0 16px 0; }
+  .form-group { margin-bottom: 14px; }
+  .form-group label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; }
+  .form-control { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 10px 12px; border-radius: 10px; font-size: 16px; font-family: inherit; outline: none; }
+  .modal-summary { background: var(--bg); padding: 10px 12px; border-radius: 10px; font-size: 13px; display: flex; justify-content: space-between; margin-bottom: 16px; }
+  .modal-actions { display: flex; gap: 8px; }
+  .modal-actions .btn { flex: 1; }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(80px); background: #10b981; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 700; opacity: 0; transition: all 0.25s ease; z-index: 60; white-space: nowrap; }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  .empty-state { text-align: center; padding: 36px 16px; color: var(--text-muted); background: var(--surface); border-radius: var(--radius); border: 1px dashed var(--border); grid-column: 1 / -1; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="brand">
+      <div class="brand-icon">🎆</div>
+      <div>
+        <h1>จดยอดขายพลุ (ร้านคุณแดง)</h1>
+        <p class="subtitle">บันทึกออฟไลน์ในเครื่อง • อัปเดตกำไรทันที</p>
+      </div>
+    </div>
+    <span class="badge-offline">ทำงานออฟไลน์ 100%</span>
+  </header>
+  <section class="kpi-grid">
+    <div class="kpi-card"><div class="kpi-label">ยอดขายสะสม</div><div class="kpi-value text-green" id="kpi-revenue">0 ฿</div><div class="kpi-sub" id="kpi-sales-count">ขายแล้ว 0 รายการ</div></div>
+    <div class="kpi-card"><div class="kpi-label">ต้นทุนรวมทั้งหมด</div><div class="kpi-value" id="kpi-cost">12,240 ฿</div><div class="kpi-sub" id="kpi-cost-sold">ทุนของที่ขายไป 0 ฿</div></div>
+    <div class="kpi-card"><div class="kpi-label">กำไร (เทียบทุนของที่ขาย)</div><div class="kpi-value text-orange" id="kpi-gross-profit">0 ฿</div><div class="kpi-sub" id="kpi-margin">ส่วนต่างกำไร 0%</div></div>
+    <div class="kpi-card"><div class="kpi-label">สต็อกคงเหลือ</div><div class="kpi-value text-blue" id="kpi-stock">82 ชิ้น</div><div class="kpi-sub" id="kpi-sold-total">ขายไปแล้ว 0 ชิ้น</div></div>
+  </section>
+  <section class="breakeven-box">
+    <div class="breakeven-top"><span id="breakeven-label">กำลังเก็บทุนคืน: 0 / 12,240 ฿</span><strong id="breakeven-pct" class="text-gold">0%</strong></div>
+    <div class="progress-track"><div class="progress-fill" id="breakeven-bar" style="width: 0%"></div></div>
+  </section>
+  <nav class="nav-tabs">
+    <button class="tab-btn active" data-tab="sell">หน้าขายสินค้า</button>
+    <button class="tab-btn" data-tab="history">ประวัติขาย (<span id="tab-history-count">0</span>)</button>
+    <button class="tab-btn" data-tab="settings">ตั้งราคา / สำรอง</button>
+  </nav>
+  <main id="view-sell">
+    <div class="controls">
+      <input type="text" id="search-input" class="search-input" placeholder="ค้นหาชื่อพลุ เช่น โอ่ง, เรนโบว์, หวีด...">
+      <div class="filter-pills" id="filter-pills">
+        <button class="pill active" data-filter="all">ทั้งหมด</button>
+        <button class="pill" data-filter="bill-1">บิล 1</button>
+        <button class="pill" data-filter="bill-2">บิล 2</button>
+        <button class="pill" data-filter="bill-3">บิล 3</button>
+        <button class="pill" data-filter="in-stock">ยังมีของ</button>
+        <button class="pill" data-filter="sold-out">ขายหมดแล้ว</button>
+      </div>
+    </div>
+    <div class="product-grid" id="product-grid"></div>
+  </main>
+  <section id="view-history" class="hidden">
+    <div class="settings-card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <div><h3 style="margin:0;">ประวัติการกดขาย</h3><div class="subtitle">กด "ยกเลิก" เพื่อคืนสต็อกหากติ๊กผิด</div></div>
+      <button class="btn btn-success btn-sm" id="btn-export-csv">ดาวน์โหลด CSV</button>
+    </div>
+    <div class="history-list" id="history-list"></div>
+  </section>
+  <section id="view-settings" class="hidden">
+    <div class="settings-card">
+      <h3>จัดการข้อมูล &amp; สำรอง</h3>
+      <p class="subtitle">ข้อมูลทั้งหมดถูกเก็บไว้ในเบราว์เซอร์เครื่องนี้ (ปิดเว็บเปิดใหม่ยอดไม่หาย)</p>
+      <div class="settings-actions">
+        <button class="btn btn-success btn-sm" id="btn-export-csv-2">ส่งออกยอดขาย (CSV)</button>
+        <button class="btn btn-danger btn-sm" id="btn-open-reset">ล้างยอดขายทั้งหมด</button>
+      </div>
+    </div>
+    <div class="settings-card">
+      <h3>แก้ไขราคาขายเริ่มต้น (ชิ้นเดียว)</h3>
+      <p class="subtitle">ปรับราคาได้ตามใจชอบ</p>
+      <div id="price-editor-list"></div>
+    </div>
+  </section>
+</div>
+<div class="modal-backdrop" id="custom-modal">
+  <div class="modal">
+    <h3 id="modal-title">ขายแบบกำหนดราคาเอง</h3>
+    <p class="modal-sub" id="modal-sub">คงเหลือ 0 ชิ้น</p>
+    <div class="form-group"><label for="custom-qty">จำนวนที่ขาย (ชิ้น)</label><input type="number" id="custom-qty" class="form-control" min="1" value="1"></div>
+    <div class="form-group"><label for="custom-price">ราคารวมที่ขายได้จริง (บาท)</label><input type="number" id="custom-price" class="form-control" min="0" value="0"></div>
+    <div class="modal-summary"><span>กำไรรอบนี้ (หักทุน <span id="modal-cost-calc">0</span> ฿):</span><strong id="modal-profit-calc" class="text-green">0 ฿</strong></div>
+    <div class="modal-actions"><button class="btn btn-custom" id="modal-cancel">ยกเลิก</button><button class="btn btn-primary" id="modal-confirm">บันทึกการขาย</button></div>
+  </div>
+</div>
+<div class="modal-backdrop" id="reset-modal">
+  <div class="modal">
+    <h3>ยืนยันล้างยอดขายทั้งหมด?</h3>
+    <p class="modal-sub">ประวัติการขายทั้งหมดจะถูกลบ และสต็อกจะรีเซ็ตกลับเป็นค่าเริ่มต้นตามบิล 3 ใบ</p>
+    <div class="modal-actions"><button class="btn btn-custom" id="reset-cancel">ยกเลิก</button><button class="btn btn-danger" id="reset-confirm">ล้างข้อมูล</button></div>
+  </div>
+</div>
+<div class="toast" id="toast">บันทึกแล้ว</div>
+<scr` + `ipt>
+(function() {
+  const STORAGE_KEY = 'fireworks_pos_state_v1';
+  const INITIAL_PRODUCTS = [
+    { id: 'b1-1', bill: 1, name: 'โอ่งกะเทย', qty: 3, cost: 70, singlePrice: 120, packQty: 3, packPrice: 330 },
+    { id: 'b1-2', bill: 1, name: 'โอ่งใหญ่', qty: 1, cost: 120, singlePrice: 200, packQty: null, packPrice: null },
+    { id: 'b1-3', bill: 1, name: 'โอ่งเล็ก', qty: 15, cost: 20, singlePrice: 40, packQty: 5, packPrice: 180 },
+    { id: 'b1-4', bill: 1, name: 'ซักแมน 5 นัด', qty: 1, cost: 260, singlePrice: 400, packQty: null, packPrice: null },
+    { id: 'b1-5', bill: 1, name: '30 นัด', qty: 6, cost: 130, singlePrice: 220, packQty: 3, packPrice: 600 },
+    { id: 'b1-6', bill: 1, name: 'อินทรีย์ 8 นัด', qty: 2, cost: 400, singlePrice: 600, packQty: 2, packPrice: 1150 },
+    { id: 'b1-7', bill: 1, name: 'ร็อกสตาร์ 10 นัด', qty: 3, cost: 280, singlePrice: 450, packQty: 3, packPrice: 1250 },
+    { id: 'b1-8', bill: 1, name: 'เรนโบว์ 5 นัด', qty: 1, cost: 280, singlePrice: 450, packQty: null, packPrice: null },
+    { id: 'b1-9', bill: 1, name: 'เรนโบว์ + แฟนซี 8 นัด', qty: 5, cost: 220, singlePrice: 350, packQty: 5, packPrice: 1650 },
+    { id: 'b1-10', bill: 1, name: 'มังกรแก้ว 10 นัด', qty: 2, cost: 140, singlePrice: 230, packQty: 2, packPrice: 440 },
+    { id: 'b1-11', bill: 1, name: 'เฟ็นโรมัน 5 นัด', qty: 1, cost: 150, singlePrice: 250, packQty: null, packPrice: null },
+    { id: 'b1-12', bill: 1, name: 'มังกรสลับสี', qty: 3, cost: 140, singlePrice: 230, packQty: 3, packPrice: 650 },
+    { id: 'b1-13', bill: 1, name: 'ไฟ 4 สี 7 นัด', qty: 5, cost: 160, singlePrice: 260, packQty: 5, packPrice: 1200 },
+    { id: 'b1-14', bill: 1, name: 'พลุขวดเล็ก (คละ)', qty: 8, cost: 50, singlePrice: 90, packQty: 4, packPrice: 330 },
+    { id: 'b1-15', bill: 1, name: 'ดอกเจ็ดสี', qty: 1, cost: 200, singlePrice: 320, packQty: null, packPrice: null },
+    { id: 'b2-1', bill: 2, name: 'พลุแหย่ทุ่ง', qty: 2, cost: 280, singlePrice: 450, packQty: 2, packPrice: 850 },
+    { id: 'b2-2', bill: 2, name: 'ไฟเย็นเค', qty: 2, cost: 200, singlePrice: 320, packQty: 2, packPrice: 600 },
+    { id: 'b2-3', bill: 2, name: 'จรวด 1" DM', qty: 1, cost: 200, singlePrice: 320, packQty: null, packPrice: null },
+    { id: 'b2-4', bill: 2, name: 'ดรัม 36', qty: 1, cost: 300, singlePrice: 480, packQty: null, packPrice: null },
+    { id: 'b2-5', bill: 2, name: 'แสบ x4', qty: 1, cost: 140, singlePrice: 230, packQty: null, packPrice: null },
+    { id: 'b2-6', bill: 2, name: 'เฟื่องฟู', qty: 2, cost: 130, singlePrice: 220, packQty: 2, packPrice: 400 },
+    { id: 'b2-7', bill: 2, name: 'น้ำพุจิ๋ว', qty: 5, cost: 40, singlePrice: 80, packQty: 5, packPrice: 350 },
+    { id: 'b2-8', bill: 2, name: 'หน้าเดิน', qty: 2, cost: 120, singlePrice: 200, packQty: 2, packPrice: 380 },
+    { id: 'b2-9', bill: 2, name: 'ซัมเมอร์', qty: 1, cost: 90, singlePrice: 150, packQty: null, packPrice: null },
+    { id: 'b2-10', bill: 2, name: '10 นัด', qty: 4, cost: 60, singlePrice: 100, packQty: 4, packPrice: 360 },
+    { id: 'b2-11', bill: 2, name: 'กมโบก', qty: 2, cost: 100, singlePrice: 170, packQty: 2, packPrice: 320 },
+    { id: 'b2-12', bill: 2, name: 'ไม้ขีด 10 ก้าน', qty: 2, cost: 65, singlePrice: 120, packQty: 2, packPrice: 220 },
+    { id: 'b2-13', bill: 2, name: 'แฝดสาม', qty: 1, cost: 360, singlePrice: 550, packQty: null, packPrice: null },
+    { id: 'b2-14', bill: 2, name: 'กมตา 9 นัด', qty: 1, cost: 250, singlePrice: 400, packQty: null, packPrice: null },
+    { id: 'b2-15', bill: 2, name: 'กระเพ้งมาแช้ว', qty: 2, cost: 220, singlePrice: 350, packQty: 2, packPrice: 650 },
+    { id: 'b3-1', bill: 3, name: 'โกลเด้น 25', qty: 1, cost: 170, singlePrice: 280, packQty: null, packPrice: null },
+    { id: 'b3-2', bill: 3, name: 'หวีดยักษ์ 21 เสียง', qty: 1, cost: 240, singlePrice: 380, packQty: null, packPrice: null },
+    { id: 'b3-3', bill: 3, name: 'หวีดพัน', qty: 2, cost: 160, singlePrice: 260, packQty: 2, packPrice: 500 },
+    { id: 'b3-4', bill: 3, name: '9 หวีด', qty: 1, cost: 200, singlePrice: 320, packQty: null, packPrice: null },
+    { id: 'b3-5', bill: 3, name: 'ฟ้าประทาน', qty: 3, cost: 120, singlePrice: 200, packQty: 3, packPrice: 550 }
+  ];
+  let state = loadState(); let currentTab = 'sell'; let currentFilter = 'all'; let searchQuery = ''; let activeModalProductId = null; let toastTimer = null;
+  function loadState() { try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) { const parsed = JSON.parse(raw); if (Array.isArray(parsed.sales) && parsed.customPrices) return parsed; } } catch (e) {} return { sales: [], customPrices: {} }; }
+  function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
+  function fmt(n) { return Number(n || 0).toLocaleString('th-TH'); }
+  function getSinglePrice(p) { return state.customPrices[p.id] !== undefined ? Number(state.customPrices[p.id]) : p.singlePrice; }
+  function getSoldQty(productId) { return state.sales.filter(s => s.productId === productId).reduce((sum, s) => sum + s.qty, 0); }
+  function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 1800); }
+  function recordSale(productId, qty, totalPrice, note) {
+    const p = INITIAL_PRODUCTS.find(x => x.id === productId); if (!p) return;
+    const remain = p.qty - getSoldQty(p.id); if (qty <= 0 || qty > remain) { showToast('สต็อกไม่พอ'); return; }
+    state.sales.unshift({ id: Date.now() + '-' + Math.random().toString(36).slice(2, 6), productId: p.id, name: p.name, qty: qty, costTotal: qty * p.cost, priceTotal: Number(totalPrice), note: note || '', time: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) });
+    saveState(); renderAll(); showToast('ขาย ' + p.name + ' x' + qty + ' = ' + fmt(totalPrice) + ' ฿');
+  }
+  function deleteSale(saleId) { state.sales = state.sales.filter(s => s.id !== saleId); saveState(); renderAll(); showToast('ยกเลิกรายการและคืนสต็อกแล้ว'); }
+  function renderKPIs() {
+    const totalCostAll = INITIAL_PRODUCTS.reduce((sum, p) => sum + (p.qty * p.cost), 0);
+    const totalQtyAll = INITIAL_PRODUCTS.reduce((sum, p) => sum + p.qty, 0);
+    const totalRevenue = state.sales.reduce((sum, s) => sum + s.priceTotal, 0);
+    const totalCostSold = state.sales.reduce((sum, s) => sum + s.costTotal, 0);
+    const totalQtySold = state.sales.reduce((sum, s) => sum + s.qty, 0);
+    const grossProfit = totalRevenue - totalCostSold;
+    const margin = totalCostSold > 0 ? Math.round((grossProfit / totalCostSold) * 100) : 0;
+    document.getElementById('kpi-revenue').textContent = fmt(totalRevenue) + ' ฿';
+    document.getElementById('kpi-sales-count').textContent = 'ขายแล้ว ' + state.sales.length + ' รายการ';
+    document.getElementById('kpi-cost').textContent = fmt(totalCostAll) + ' ฿';
+    document.getElementById('kpi-cost-sold').textContent = 'ทุนของที่ขายไป ' + fmt(totalCostSold) + ' ฿';
+    const gpEl = document.getElementById('kpi-gross-profit');
+    gpEl.textContent = (grossProfit >= 0 ? '+' : '') + fmt(grossProfit) + ' ฿';
+    gpEl.className = 'kpi-value ' + (grossProfit >= 0 ? 'text-orange' : 'text-red');
+    document.getElementById('kpi-margin').textContent = 'ส่วนต่างกำไร ' + margin + '%';
+    document.getElementById('kpi-stock').textContent = (totalQtyAll - totalQtySold) + ' ชิ้น';
+    document.getElementById('kpi-sold-total').textContent = 'ขายไปแล้ว ' + totalQtySold + ' / ' + totalQtyAll + ' ชิ้น';
+    const pct = totalCostAll > 0 ? Math.min(100, Math.round((totalRevenue / totalCostAll) * 100)) : 0;
+    const bar = document.getElementById('breakeven-bar'); bar.style.width = pct + '%';
+    if (totalRevenue >= totalCostAll) { bar.classList.add('done'); document.getElementById('breakeven-label').textContent = 'คืนทุนครบแล้ว! กำไรเข้ากระเป๋าเน้นๆ +' + fmt(totalRevenue - totalCostAll) + ' ฿'; document.getElementById('breakeven-pct').textContent = '100% ✓'; document.getElementById('breakeven-pct').className = 'text-green'; }
+    else { bar.classList.remove('done'); document.getElementById('breakeven-label').textContent = 'กำลังเก็บทุนคืน: ' + fmt(totalRevenue) + ' / ' + fmt(totalCostAll) + ' ฿ (ขาดอีก ' + fmt(totalCostAll - totalRevenue) + ' ฿)'; document.getElementById('breakeven-pct').textContent = pct + '%'; document.getElementById('breakeven-pct').className = 'text-gold'; }
+    document.getElementById('tab-history-count').textContent = state.sales.length;
+  }
+  function renderProducts() {
+    const grid = document.getElementById('product-grid'); const q = searchQuery.trim().toLowerCase();
+    const filtered = INITIAL_PRODUCTS.filter(p => {
+      if (q && !p.name.toLowerCase().includes(q)) return false;
+      const remain = p.qty - getSoldQty(p.id);
+      if (currentFilter === 'bill-1') return p.bill === 1;
+      if (currentFilter === 'bill-2') return p.bill === 2;
+      if (currentFilter === 'bill-3') return p.bill === 3;
+      if (currentFilter === 'in-stock') return remain > 0;
+      if (currentFilter === 'sold-out') return remain === 0;
+      return true;
+    });
+    if (filtered.length === 0) { grid.innerHTML = '<div class="empty-state">ไม่พบสินค้าที่ค้นหา</div>'; return; }
+    grid.innerHTML = filtered.map(p => {
+      const sold = getSoldQty(p.id), remain = p.qty - sold, sp = getSinglePrice(p), canPack = p.packQty && remain >= p.packQty;
+      return '<div class="product-card ' + (remain === 0 ? 'sold-out' : '') + '"><div><div class="card-top"><div><h3 class="item-name">' + p.name + '</h3><div class="item-meta"><span class="bill-tag">บิล ' + p.bill + '</span><span>ทุน ' + fmt(p.cost) + ' ฿</span></div></div><div class="stock-badge"><div class="stock-count ' + (remain === 0 ? 'text-green' : 'text-blue') + '">เหลือ ' + remain + '</div><div class="stock-label">ขายแล้ว ' + sold + '/' + p.qty + '</div></div></div><div class="price-row" style="margin-top:10px;"><span class="price-chip">ชิ้นเดียว: <strong>' + fmt(sp) + ' ฿</strong></span>' + (p.packQty ? '<span class="price-chip">แพค ' + p.packQty + ' ชิ้น: <strong>' + fmt(p.packPrice) + ' ฿</strong></span>' : '') + '</div></div><div class="card-actions"><button class="btn btn-primary" data-action="sell-single" data-id="' + p.id + '" ' + (remain < 1 ? 'disabled' : '') + '>+1 ชิ้น (' + fmt(sp) + ' ฿)</button>' + (p.packQty ? '<button class="btn btn-pack" data-action="sell-pack" data-id="' + p.id + '" ' + (!canPack ? 'disabled' : '') + '>แพค ' + p.packQty + ' (' + fmt(p.packPrice) + ' ฿)</button>' : '<button class="btn btn-pack" disabled>ไม่มีราคาแพค</button>') + '<button class="btn btn-custom" data-action="sell-custom" data-id="' + p.id + '" ' + (remain < 1 ? 'disabled' : '') + '>กำหนดจำนวน / ราคาเอง</button></div></div>';
+    }).join('');
+  }
+  function renderHistory() {
+    const list = document.getElementById('history-list');
+    if (state.sales.length === 0) { list.innerHTML = '<div class="empty-state">ยังไม่มีรายการขาย กดขายจากหน้า "หน้าขายสินค้า" ได้เลย</div>'; return; }
+    list.innerHTML = state.sales.map(s => {
+      const profit = s.priceTotal - s.costTotal;
+      return '<div class="history-item"><div class="history-info"><h4>' + s.name + ' <span class="text-orange">x' + s.qty + '</span></h4><div class="history-meta">' + s.time + ' น. • ทุน ' + fmt(s.costTotal) + ' ฿ • กำไร ' + (profit >= 0 ? '+' : '') + fmt(profit) + ' ฿ ' + (s.note ? '• ' + s.note : '') + '</div></div><div class="history-right"><div class="history-price">+' + fmt(s.priceTotal) + ' ฿</div><button class="btn btn-danger btn-sm" data-action="undo-sale" data-sale-id="' + s.id + '">ยกเลิก</button></div></div>';
+    }).join('');
+  }
+  function renderPriceEditor() {
+    document.getElementById('price-editor-list').innerHTML = INITIAL_PRODUCTS.map(p => '<div class="price-edit-row"><div><strong>' + p.name + '</strong><div class="subtitle">บิล ' + p.bill + ' • ทุน ' + fmt(p.cost) + ' ฿</div></div><div style="display:flex;align-items:center;gap:6px;"><input type="number" class="num-input" data-price-id="' + p.id + '" value="' + getSinglePrice(p) + '" min="0"><span class="subtitle">฿</span></div></div>').join('');
+  }
+  function renderAll() { renderKPIs(); renderProducts(); renderHistory(); }
+  function openCustomModal(productId) {
+    const p = INITIAL_PRODUCTS.find(x => x.id === productId); if (!p) return;
+    const remain = p.qty - getSoldQty(p.id); if (remain <= 0) return;
+    activeModalProductId = p.id;
+    document.getElementById('modal-title').textContent = p.name;
+    document.getElementById('modal-sub').textContent = 'คงเหลือ ' + remain + ' ชิ้น • ทุนชิ้นละ ' + fmt(p.cost) + ' ฿';
+    document.getElementById('custom-qty').max = remain; document.getElementById('custom-qty').value = 1;
+    document.getElementById('custom-price').value = getSinglePrice(p); updateModalCalc();
+    document.getElementById('custom-modal').classList.add('open');
+  }
+  function updateModalCalc() {
+    const p = INITIAL_PRODUCTS.find(x => x.id === activeModalProductId); if (!p) return;
+    const qty = Math.max(1, parseInt(document.getElementById('custom-qty').value, 10) || 1);
+    const price = Math.max(0, parseFloat(document.getElementById('custom-price').value) || 0);
+    const cost = qty * p.cost, profit = price - cost;
+    document.getElementById('modal-cost-calc').textContent = fmt(cost);
+    const pfEl = document.getElementById('modal-profit-calc');
+    pfEl.textContent = (profit >= 0 ? '+' : '') + fmt(profit) + ' ฿'; pfEl.className = profit >= 0 ? 'text-green' : 'text-red';
+  }
+  function exportCSV() {
+    const header = ['เวลา', 'ชื่อสินค้า', 'จำนวน', 'ต้นทุนรวม', 'ราคาขายจริง', 'กำไร', 'หมายเหตุ'];
+    const rows = state.sales.map(s => [s.time, '"' + s.name.replace(/"/g, '""') + '"', s.qty, s.costTotal, s.priceTotal, s.priceTotal - s.costTotal, '"' + (s.note || '').replace(/"/g, '""') + '"']);
+    const blob = new Blob(['\uFEFF' + [header.join(','), ...rows.map(r => r.join(','))].join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = 'ยอดขายพลุ_' + new Date().toISOString().slice(0, 10) + '.csv'; a.click(); URL.revokeObjectURL(url); showToast('ส่งออกไฟล์ CSV แล้ว');
+  }
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active');
+    currentTab = btn.dataset.tab;
+    document.getElementById('view-sell').classList.toggle('hidden', currentTab !== 'sell');
+    document.getElementById('view-history').classList.toggle('hidden', currentTab !== 'history');
+    document.getElementById('view-settings').classList.toggle('hidden', currentTab !== 'settings');
+    if (currentTab === 'settings') renderPriceEditor();
+  }));
+  document.getElementById('search-input').addEventListener('input', e => { searchQuery = e.target.value; renderProducts(); });
+  document.getElementById('filter-pills').addEventListener('click', e => { const pill = e.target.closest('.pill'); if (!pill) return; document.querySelectorAll('.pill').forEach(x => x.classList.remove('active')); pill.classList.add('active'); currentFilter = pill.dataset.filter; renderProducts(); });
+  document.getElementById('product-grid').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-action]'); if (!btn || btn.disabled) return;
+    const p = INITIAL_PRODUCTS.find(x => x.id === btn.dataset.id); if (!p) return;
+    if (btn.dataset.action === 'sell-single') recordSale(p.id, 1, getSinglePrice(p), 'ขายชิ้นเดียว');
+    else if (btn.dataset.action === 'sell-pack') recordSale(p.id, p.packQty, p.packPrice, 'ขายยกแพค ' + p.packQty + ' ชิ้น');
+    else if (btn.dataset.action === 'sell-custom') openCustomModal(p.id);
+  });
+  document.getElementById('history-list').addEventListener('click', e => { const btn = e.target.closest('button[data-action="undo-sale"]'); if (btn) deleteSale(btn.dataset.saleId); });
+  document.getElementById('price-editor-list').addEventListener('change', e => { const input = e.target.closest('input[data-price-id]'); if (!input) return; state.customPrices[input.dataset.priceId] = Math.max(0, parseFloat(input.value) || 0); saveState(); renderProducts(); showToast('อัปเดตราคาขายแล้ว'); });
+  document.getElementById('custom-qty').addEventListener('input', () => { const p = INITIAL_PRODUCTS.find(x => x.id === activeModalProductId); if (p) document.getElementById('custom-price').value = Math.max(1, parseInt(document.getElementById('custom-qty').value, 10) || 1) * getSinglePrice(p); updateModalCalc(); });
+  document.getElementById('custom-price').addEventListener('input', updateModalCalc);
+  document.getElementById('modal-cancel').addEventListener('click', () => document.getElementById('custom-modal').classList.remove('open'));
+  document.getElementById('modal-confirm').addEventListener('click', () => { recordSale(activeModalProductId, Math.max(1, parseInt(document.getElementById('custom-qty').value, 10) || 1), Math.max(0, parseFloat(document.getElementById('custom-price').value) || 0), 'กำหนดราคาเอง'); document.getElementById('custom-modal').classList.remove('open'); });
+  document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
+  document.getElementById('btn-export-csv-2').addEventListener('click', exportCSV);
+  document.getElementById('btn-open-reset').addEventListener('click', () => document.getElementById('reset-modal').classList.add('open'));
+  document.getElementById('reset-cancel').addEventListener('click', () => document.getElementById('reset-modal').classList.remove('open'));
+  document.getElementById('reset-confirm').addEventListener('click', () => { state.sales = []; saveState(); document.getElementById('reset-modal').classList.remove('open'); renderAll(); showToast('ล้างยอดขายทั้งหมดเรียบร้อย'); });
+  renderAll();
+})();
+</scr` + `ipt>
+</body>
+</html>`;
+        }
         function randomQuote(cat) {
-            var target = cat === 'mine' ? (userProfile.deptKey || 'general') : cat;
-            var pool = target === 'all'
-                ? QUOTES.front.concat(QUOTES.kitchen, QUOTES.fb, QUOTES.hk, QUOTES.general)
-                : (QUOTES[target] || QUOTES.general);
-            var pick = pool[Math.floor(Math.random() * pool.length)];
+            var t = cat === 'mine' ? (userProfile.deptKey || 'general') : cat;
+            var pool = t === 'all' ? QUOTES.front.concat(QUOTES.kitchen, QUOTES.fb, QUOTES.hk, QUOTES.general) : (QUOTES[t] || QUOTES.general);
             var el = document.getElementById('quoteDisplay');
-            el.textContent = pick;
-            el.classList.remove('animate-bounce-soft');
-            void el.offsetWidth;
-            el.classList.add('animate-bounce-soft');
+            el.textContent = pool[Math.floor(Math.random() * pool.length)];
+            el.classList.remove('animate-bounce-soft'); void el.offsetWidth; el.classList.add('animate-bounce-soft');
         }
 
-        // ==================== CALENDAR ====================
         function getMonthsList() {
             var start = new Date(userProfile.startDate + 'T00:00:00');
             var end = new Date(userProfile.endDate + 'T00:00:00');
-            var list = [];
-            var cur = new Date(start.getFullYear(), start.getMonth(), 1);
-            var endMonth = new Date(end.getFullYear(), end.getMonth(), 1);
-            var thaiMonths = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
-            while (cur <= endMonth && list.length < 24) {
-                var key = cur.getFullYear() + '-' + String(cur.getMonth() + 1).padStart(2, '0');
-                list.push({ key: key, label: thaiMonths[cur.getMonth()] + ' ' + cur.getFullYear() });
+            var list = [], cur = new Date(start.getFullYear(), start.getMonth(), 1), endM = new Date(end.getFullYear(), end.getMonth(), 1);
+            var th = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+            while (cur <= endM && list.length < 24) {
+                list.push({ key: cur.getFullYear() + '-' + String(cur.getMonth() + 1).padStart(2, '0'), label: th[cur.getMonth()] + ' ' + cur.getFullYear() });
                 cur.setMonth(cur.getMonth() + 1);
             }
             return list;
         }
-
         function buildMonthTabs() {
             var months = getMonthsList();
-            var exists = months.some(function(m) { return m.key === selectedMonthKey; });
-            if (!selectedMonthKey || !exists) selectedMonthKey = months.length ? months[0].key : '2026-12';
+            if (!selectedMonthKey || !months.some(function(m) { return m.key === selectedMonthKey; })) selectedMonthKey = months.length ? months[0].key : '2026-12';
             document.getElementById('monthTabs').innerHTML = months.map(function(m) {
-                var active = m.key === selectedMonthKey;
-                var cls = active ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200';
+                var cls = m.key === selectedMonthKey ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200';
                 return '<button type="button" onclick="selectMonth(\'' + m.key + '\')" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition ' + cls + '">' + m.label + '</button>';
             }).join('');
         }
-
-        function selectMonth(key) {
-            selectedMonthKey = key;
-            buildMonthTabs();
-            renderCalendar();
-        }
-
+        function selectMonth(k) { selectedMonthKey = k; buildMonthTabs(); renderCalendar(); }
         function renderCalendar() {
-            var parts = selectedMonthKey.split('-');
-            var y = Number(parts[0]), m = Number(parts[1]);
-            var firstDay = new Date(y, m - 1, 1);
-            var lastDay = new Date(y, m, 0);
-            var startPad = firstDay.getDay();
-            var todayStr = formatDateStr(new Date());
+            var p = selectedMonthKey.split('-'), y = Number(p[0]), m = Number(p[1]);
+            var pad = new Date(y, m - 1, 1).getDay(), days = new Date(y, m, 0).getDate(), today = formatDateStr(new Date());
             var html = '';
-
-            for (var i = 0; i < startPad; i++) {
-                html += '<div class="h-16 sm:h-20 rounded-2xl bg-slate-50/40"></div>';
-            }
-
-            for (var day = 1; day <= lastDay.getDate(); day++) {
-                var dStr = y + '-' + String(m).padStart(2, '0') + '-' + String(day).padStart(2, '0');
-                var inRange = dStr >= userProfile.startDate && dStr <= userProfile.endDate;
-                var ent = entries[dStr] || {};
-                var isToday = dStr === todayStr;
-
+            for (var i = 0; i < pad; i++) html += '<div class="h-16 sm:h-20 rounded-2xl bg-slate-50/40"></div>';
+            for (var d = 1; d <= days; d++) {
+                var dStr = y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+                var inR = dStr >= userProfile.startDate && dStr <= userProfile.endDate;
+                var ent = entries[dStr] || {}, isT = dStr === today;
                 var bg = 'bg-white border-slate-100 hover:border-emerald-300', badge = '';
                 if (ent.status === 'work') { bg = 'bg-emerald-50 border-emerald-300'; badge = '<span class="text-[10px] font-bold text-emerald-700">เข้างาน</span>'; }
                 else if (ent.status === 'off') { bg = 'bg-sky-50 border-sky-300'; badge = '<span class="text-[10px] font-bold text-sky-700">หยุด</span>'; }
                 else if (ent.status === 'request') { bg = 'bg-amber-50 border-amber-300'; badge = '<span class="text-[10px] font-bold text-amber-700">ขอหยุด</span>'; }
-
-                var timeLabel = (ent.timeIn && ent.timeOut) ? '<div class="text-[9px] text-slate-500 truncate">' + escapeHtml(ent.timeIn) + '-' + escapeHtml(ent.timeOut) + '</div>' : '';
-                var noteDot = ent.note ? '<span class="w-1.5 h-1.5 rounded-full bg-rose-400" title="มีโน้ต"></span>' : '';
-                var todayRing = isToday ? 'ring-2 ring-emerald-500' : '';
-
-                if (!inRange) {
-                    html += '<div class="h-16 sm:h-20 rounded-2xl bg-slate-50/50 border border-transparent p-1.5 opacity-40 text-xs font-medium text-slate-400">' + day + '</div>';
-                } else {
-                    html += '<button type="button" onclick="openDayModal(\'' + dStr + '\')" class="h-16 sm:h-20 rounded-2xl border ' + bg + ' ' + todayRing + ' p-1.5 flex flex-col items-start justify-between text-left transition active:scale-95">' +
-                            '<div class="w-full flex items-center justify-between"><span class="text-xs font-bold ' + (isToday ? 'text-emerald-700' : 'text-slate-700') + '">' + day + '</span>' + noteDot + '</div>' +
-                            '<div class="w-full">' + badge + timeLabel + '</div>' +
-                            '</button>';
-                }
+                var tLbl = (ent.timeIn && ent.timeOut) ? '<div class="text-[9px] text-slate-500 truncate">' + escapeHtml(ent.timeIn) + '-' + escapeHtml(ent.timeOut) + '</div>' : '';
+                var dot = ent.note ? '<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>' : '';
+                if (!inR) html += '<div class="h-16 sm:h-20 rounded-2xl bg-slate-50/50 p-1.5 opacity-40 text-xs font-medium text-slate-400">' + d + '</div>';
+                else html += '<button type="button" onclick="openDayModal(\'' + dStr + '\')" class="h-16 sm:h-20 rounded-2xl border ' + bg + (isT ? ' ring-2 ring-emerald-500' : '') + ' p-1.5 flex flex-col items-start justify-between text-left transition active:scale-95"><div class="w-full flex items-center justify-between"><span class="text-xs font-bold ' + (isT ? 'text-emerald-700' : 'text-slate-700') + '">' + d + '</span>' + dot + '</div><div class="w-full">' + badge + tLbl + '</div></button>';
             }
             document.getElementById('calendarGrid').innerHTML = html;
         }
 
-        // ==================== DAY MODAL ====================
         function openDayModal(dStr) {
             editingDateStr = dStr;
             var ent = entries[dStr] || {};
@@ -1128,74 +1350,35 @@
             highlightStatusButtons();
             document.getElementById('dayModal').classList.remove('hidden');
         }
-
-        function closeDayModal() {
-            document.getElementById('dayModal').classList.add('hidden');
-        }
-
-        function setModalStatus(status) {
-            if (status === 'request') {
-                var currentReq = 0;
-                for (var k in entries) {
-                    if (entries.hasOwnProperty(k) && entries[k].status === 'request' && k !== editingDateStr) currentReq++;
-                }
-                if (currentReq >= Number(userProfile.maxReq)) {
-                    showToast('ขอวันหยุดเพิ่มครบโควตา ' + userProfile.maxReq + ' วันแล้วครับ!');
-                    return;
-                }
-            }
-            editingStatus = status;
-            highlightStatusButtons();
-        }
-
+        function closeDayModal() { document.getElementById('dayModal').classList.add('hidden'); }
+        function setModalStatus(s) { editingStatus = s; highlightStatusButtons(); }
         function highlightStatusButtons() {
-            var btns = document.querySelectorAll('.status-btn');
-            for (var i = 0; i < btns.length; i++) {
-                var btn = btns[i];
-                var s = btn.getAttribute('data-status');
-                btn.className = (s === editingStatus)
+            document.querySelectorAll('.status-btn').forEach(function(btn) {
+                btn.className = btn.getAttribute('data-status') === editingStatus
                     ? 'status-btn py-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-800 text-sm font-bold transition'
                     : 'status-btn py-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 text-sm font-semibold transition hover:bg-slate-50';
-            }
+            });
         }
-
-        function setNowTime(inputId) {
-            var now = new Date();
-            document.getElementById(inputId).value = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+        function setNowTime(id) {
+            var n = new Date();
+            document.getElementById(id).value = String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0');
         }
-
         function saveDayEntry() {
-            var timeIn = document.getElementById('modalTimeIn').value;
-            var timeOut = document.getElementById('modalTimeOut').value;
-            var note = document.getElementById('modalNote').value.trim();
-            if (!editingStatus && !timeIn && !timeOut && !note) delete entries[editingDateStr];
-            else entries[editingDateStr] = { status: editingStatus, timeIn: timeIn, timeOut: timeOut, note: note };
-            closeDayModal();
-            saveUserData();
-            renderCalendar();
-            renderStats();
-            renderFriendsBoard();
-            showToast('บันทึกข้อมูลเรียบร้อยแล้ว!');
+            var prev = computeStats().worked;
+            var t1 = document.getElementById('modalTimeIn').value, t2 = document.getElementById('modalTimeOut').value, note = document.getElementById('modalNote').value.trim();
+            if (!editingStatus && !t1 && !t2 && !note) delete entries[editingDateStr];
+            else entries[editingDateStr] = { status: editingStatus, timeIn: t1, timeOut: t2, note: note };
+            closeDayModal(); saveUserData(); renderCalendar(); renderStats(); renderFriendsBoard();
+            showToast('บันทึกข้อมูลเรียบร้อยแล้ว!'); checkAndCelebrateMilestone(prev);
         }
-
         function quickCheckInToday() {
-            var todayStr = formatDateStr(new Date());
-            var d = entries[todayStr] || {};
+            var prev = computeStats().worked, t = formatDateStr(new Date()), d = entries[t] || {};
             d.status = 'work';
-            if (!d.timeIn) {
-                var now = new Date();
-                d.timeIn = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
-            }
-            entries[todayStr] = d;
-            saveUserData();
-            renderCalendar();
-            renderStats();
-            renderFriendsBoard();
-            fireConfetti();
-            showToast('ติ๊กเข้างานวันนี้แล้ว เก่งมาก!');
+            if (!d.timeIn) { var n = new Date(); d.timeIn = String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0'); }
+            entries[t] = d; saveUserData(); renderCalendar(); renderStats(); renderFriendsBoard();
+            fireConfetti(); showToast('ติ๊กเข้างานวันนี้แล้ว เก่งมาก!'); checkAndCelebrateMilestone(prev);
         }
 
-        // ==================== PROFILE MODAL ====================
         function openProfileModal() {
             document.getElementById('profName').value = userProfile.name;
             document.getElementById('profHotel').value = userProfile.hotel;
@@ -1205,28 +1388,17 @@
             document.getElementById('profEnd').value = userProfile.endDate;
             document.getElementById('profileModal').classList.remove('hidden');
         }
-
-        function closeProfileModal() {
-            document.getElementById('profileModal').classList.add('hidden');
-        }
-
+        function closeProfileModal() { document.getElementById('profileModal').classList.add('hidden'); }
         function saveProfile() {
-            var startVal = document.getElementById('profStart').value || userProfile.startDate;
-            var endVal = document.getElementById('profEnd').value || userProfile.endDate;
-            if (startVal > endVal) { showToast('วันเริ่มต้องไม่เกินวันจบครับ'); return; }
+            var s = document.getElementById('profStart').value || userProfile.startDate;
+            var e = document.getElementById('profEnd').value || userProfile.endDate;
+            if (s > e) { showToast('วันเริ่มต้องไม่เกินวันจบครับ'); return; }
             userProfile.name = document.getElementById('profName').value.trim() || userProfile.name;
             userProfile.hotel = document.getElementById('profHotel').value.trim() || userProfile.hotel;
             userProfile.offPerMonth = Math.max(0, Number(document.getElementById('profOffPerMonth').value) || 0);
             userProfile.maxReq = Math.max(0, Number(document.getElementById('profMaxReq').value) || 0);
-            userProfile.startDate = startVal;
-            userProfile.endDate = endVal;
-            closeProfileModal();
-            saveUserData();
-            updateHeader();
-            buildMonthTabs();
-            renderCalendar();
-            renderStats();
-            renderFriendsBoard();
+            userProfile.startDate = s; userProfile.endDate = e;
+            closeProfileModal(); saveUserData(); updateHeader(); buildMonthTabs(); renderCalendar(); renderStats(); renderFriendsBoard();
             showToast('อัปเดตโปรไฟล์เรียบร้อย!');
         }
 
@@ -1235,7 +1407,7 @@
             var raw = null;
             try { raw = localStorage.getItem(OLD_KEY); } catch (e) {}
             if (!raw) {
-                showToast('ไม่พบข้อมูลเก่าในเบราว์เซอร์นี้');
+                showToast('ไม่พบข้อมูลเก่าในเบราว์เซอร์นี้ (หากอยู่คนละไฟล์/โดเมน ข้อมูลจะไม่แชร์กันครับ)');
                 return;
             }
             try {
@@ -1246,7 +1418,10 @@
                     if (!oldDays.hasOwnProperty(dateStr)) continue;
                     var info = oldDays[dateStr];
                     if (!info) continue;
-                    var mappedStatus = info.status === 'worked' ? 'work' : (info.status === 'off' ? 'off' : (info.status === 'request' ? 'request' : ''));
+                    var mappedStatus = '';
+                    if (info.status === 'worked') mappedStatus = 'work';
+                    else if (info.status === 'off') mappedStatus = 'off';
+                    else if (info.status === 'request') mappedStatus = 'request';
                     var note = (info.note || '').trim();
                     if (!mappedStatus && !note) continue;
                     var cur = entries[dateStr] || {};
@@ -1263,378 +1438,185 @@
                 renderStats();
                 renderFriendsBoard();
                 closeProfileModal();
-                if (count > 0) { fireConfetti(); showToast('นำเข้าข้อมูลเก่าเรียบร้อย ' + count + ' วัน!'); }
-                else { showToast('พบข้อมูลเก่าแต่ยังไม่มีวันที่ติ๊กไว้ครับ'); }
+                if (count > 0) {
+                    fireConfetti();
+                    showToast('นำเข้าข้อมูลเก่าเรียบร้อย ' + count + ' วัน!');
+                } else {
+                    showToast('พบข้อมูลเก่าแต่ยังไม่มีวันที่ติ๊กไว้ครับ');
+                }
             } catch (e) {
                 showToast('ไม่สามารถอ่านข้อมูลเก่าได้ครับ');
             }
         }
 
-        // ==================== FRIENDS BOARD ====================
-        function buildFriendsList() {
-            var list = [];
-            var accounts = readJSON(STORAGE_ACCOUNTS, {});
-            for (var email in accounts) {
-                if (!accounts.hasOwnProperty(email)) continue;
-                var acc = accounts[email];
-                if (!acc || !acc.profile) continue;
-                var st = computeStats(acc.profile, acc.entries || {});
-                list.push({
-                    uid: acc.uid,
-                    name: acc.profile.name,
-                    deptKey: acc.profile.deptKey,
-                    position: acc.profile.position,
-                    hotel: acc.profile.hotel,
-                    worked: st.worked,
-                    pctAll: st.pctAll,
-                    remain: st.calRemain,
-                    realRemain: st.realRemain,
-                    hours: st.hours,
-                    rosterImage: acc.rosterImage || ''
-                });
-            }
-            list.sort(function(a, b) { return (b.pctAll || 0) - (a.pctAll || 0); });
-            return list;
+        // ==================== ROSTER IMAGE UPLOAD & VIEW ====================
+        function openRosterUploadModal() {
+            document.getElementById('rosterModalTitle').textContent = '🖼️ ตารางเวรของฉัน (' + userProfile.name + ')';
+            document.getElementById('rosterUploadSection').classList.remove('hidden');
+            document.getElementById('rosterUploadStatus').classList.add('hidden');
+            var hasImg = !!userProfile.rosterImage;
+            document.getElementById('rosterImageWrap').classList.toggle('hidden', !hasImg);
+            document.getElementById('rosterDeleteBtn').classList.toggle('hidden', !hasImg);
+            document.getElementById('rosterEmptyMsg').classList.toggle('hidden', hasImg);
+            if (hasImg) document.getElementById('rosterPreviewImg').src = userProfile.rosterImage;
+            document.getElementById('rosterModal').classList.remove('hidden');
         }
-
-        function renderFriendsBoard() {
-            var allList = buildFriendsList();
-            var searchEl = document.getElementById('friendSearchInput');
-            var query = searchEl ? searchEl.value.trim().toLowerCase() : '';
-            var list = allList.filter(function(f) {
-                if (!query) return true;
-                var hay = ((f.name || '') + ' ' + (f.position || '') + ' ' + (f.hotel || '')).toLowerCase();
-                return hay.indexOf(query) !== -1;
-            });
-
-            document.getElementById('friendsCount').textContent = list.length + ' คน';
-            var grid = document.getElementById('friendsGrid');
-            if (!list.length) {
-                grid.innerHTML = '<div class="col-span-full text-center py-8 text-sm text-slate-400">' +
-                    (query ? 'ไม่พบเพื่อนที่ตรงกับ "' + escapeHtml(query) + '"' : 'ยังไม่มีเพื่อนในระบบ ชวนเพื่อนมาสมัครสมาชิกได้เลย!') + '</div>';
-                return;
-            }
-
-            grid.innerHTML = list.map(function(f) {
-                var isMe = currentUser && f.uid === currentUser.uid;
-                var cardCls = isMe ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200 bg-white';
-                var meTag = isMe ? ' <span class="text-xs text-emerald-600">(คุณ)</span>' : '';
-                var safeUid = escapeHtml(f.uid);
-                var safeNameAttr = escapeHtml(f.name).replace(/'/g, '');
-                var cheerMsgId = 'cheerMsg_' + safeUid.replace(/[^a-zA-Z0-9_-]/g, '');
-
-                var cheerControls = isMe ? '' : (
-                    '<div class="space-y-2 pt-2 border-t border-slate-100">' +
-                        '<div class="flex gap-1.5">' +
-                            '<input type="text" id="' + cheerMsgId + '" placeholder="พิมพ์ข้อความให้กำลังใจ..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-200 focus:ring-2 focus:ring-emerald-400 outline-none text-xs">' +
-                            '<button type="button" onclick="sendCheerWithMsg(\'' + safeUid + '\',\'' + safeNameAttr + '\',\'' + cheerMsgId + '\',\'💌\')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition active:scale-95 shrink-0">ส่ง</button>' +
-                        '</div>' +
-                        '<div class="flex gap-1.5">' +
-                            '<button type="button" onclick="sendCheerWithMsg(\'' + safeUid + '\',\'' + safeNameAttr + '\',\'' + cheerMsgId + '\',\'🔥\')" class="flex-1 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-100 text-sm transition active:scale-95">🔥</button>' +
-                            '<button type="button" onclick="sendCheerWithMsg(\'' + safeUid + '\',\'' + safeNameAttr + '\',\'' + cheerMsgId + '\',\'💪\')" class="flex-1 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-100 text-sm transition active:scale-95">💪</button>' +
-                            '<button type="button" onclick="sendCheerWithMsg(\'' + safeUid + '\',\'' + safeNameAttr + '\',\'' + cheerMsgId + '\',\'🌟\')" class="flex-1 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-100 text-sm transition active:scale-95">🌟</button>' +
-                            '<button type="button" onclick="sendCheerWithMsg(\'' + safeUid + '\',\'' + safeNameAttr + '\',\'' + cheerMsgId + '\',\'☕\')" class="flex-1 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-100 text-sm transition active:scale-95">☕</button>' +
-                        '</div>' +
-                    '</div>'
-                );
-
-                return '<div class="rounded-2xl border ' + cardCls + ' p-4 space-y-3">' +
-                    '<div class="flex items-start justify-between gap-2">' +
-                        '<div class="flex items-center gap-2.5">' +
-                            '<span class="text-2xl">' + getDeptIcon(f.deptKey) + '</span>' +
-                            '<div>' +
-                                '<div class="font-bold text-slate-900 text-sm">' + escapeHtml(f.name) + meTag + '</div>' +
-                                '<div class="text-xs text-slate-500">' + escapeHtml(f.position) + '</div>' +
-                                '<div class="text-[11px] text-slate-400">' + escapeHtml(f.hotel) + '</div>' +
-                            '</div>' +
-                        '</div>' +
-                        '<span class="text-lg font-extrabold text-emerald-600">' + (f.pctAll || 0) + '%</span>' +
-                    '</div>' +
-                    '<div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">' +
-                        '<div class="h-full bg-emerald-500 rounded-full" style="width: ' + (f.pctAll || 0) + '%"></div>' +
-                    '</div>' +
-                    '<div class="flex justify-between text-xs text-slate-600">' +
-                        '<span>เข้างาน <b>' + (f.worked || 0) + '</b> วัน</span>' +
-                        '<span>ปฏิทินเหลือ <b>' + (f.remain || 0) + '</b> วัน</span>' +
-                        '<span><b>' + (f.hours || 0) + '</b> ชม.</span>' +
-                    '</div>' +
-                    '<div class="text-[11px] text-emerald-700 font-semibold bg-emerald-50/70 px-2.5 py-1 rounded-lg text-center">' +
-                        'ทำงานจริงเหลือประมาณ <b>' + (f.realRemain || 0) + '</b> วัน' +
-                    '</div>' +
-                    (f.rosterImage
-                        ? '<button type="button" onclick="viewFriendRoster(\'' + safeUid + '\',\'' + safeNameAttr + '\')" class="w-full py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-semibold transition">🖼️ ดูรูปตารางเวรของ ' + escapeHtml(f.name) + '</button>'
-                        : '') +
-                    ((isAdmin() && !isMe)
-                        ? '<div class="flex gap-1.5">' +
-                            '<button type="button" onclick="adminManageUser(\'' + safeUid + '\')" class="flex-1 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition">✏️ [Admin] แก้ไขบัญชีนี้</button>' +
-                            '<button type="button" onclick="adminDeleteUser(\'' + safeUid + '\',\'' + safeNameAttr + '\')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-semibold transition">🗑️</button>' +
-                          '</div>'
-                        : '') +
-                    cheerControls +
-                '</div>';
-            }).join('');
+        function openFriendRosterModal(email) {
+            var acc = readJSON(STORAGE_ACCOUNTS, {})[email];
+            var img = acc && acc.profile ? acc.profile.rosterImage : '';
+            var name = acc && acc.profile ? acc.profile.name : 'เพื่อน';
+            document.getElementById('rosterModalTitle').textContent = '🖼️ ตารางเวรของ ' + name;
+            document.getElementById('rosterUploadSection').classList.add('hidden');
+            document.getElementById('rosterDeleteBtn').classList.add('hidden');
+            document.getElementById('rosterImageWrap').classList.toggle('hidden', !img);
+            document.getElementById('rosterEmptyMsg').classList.toggle('hidden', !!img);
+            if (img) document.getElementById('rosterPreviewImg').src = img;
+            document.getElementById('rosterModal').classList.remove('hidden');
         }
-        function adminManageUser(targetUid) {
-            if (!isAdmin() && !isImpersonating()) {
-                showToast('เฉพาะแอดมินเท่านั้นครับ');
-                return;
-            }
-            var accounts = readJSON(STORAGE_ACCOUNTS, {});
-            var targetEmail = null;
-            var targetAcc = null;
-            for (var key in accounts) {
-                if (accounts.hasOwnProperty(key) && accounts[key].uid === targetUid) {
-                    targetEmail = key;
-                    targetAcc = accounts[key];
-                    break;
-                }
-            }
-            if (!targetAcc) {
-                showToast('ไม่พบบัญชีที่ต้องการแก้ไขครับ');
-                return;
-            }
-            if (!originalAdminSession) {
-                originalAdminSession = { uid: currentUser.uid, email: currentUser.email };
-            }
-            currentUser = { uid: targetAcc.uid, email: targetEmail };
-            userProfile = Object.assign({}, userProfile, targetAcc.profile || {});
-            entries = targetAcc.entries || {};
-            enterApp();
-            switchMainTab('my');
-            showToast('🛠️ กำลังแก้ไขบัญชีของ ' + userProfile.name + ' (กดปุ่มสีส้มด้านบนเพื่อกลับบัญชี kong)');
-        }
-
-        function returnToAdmin() {
-            if (!originalAdminSession) return;
-            var accounts = readJSON(STORAGE_ACCOUNTS, {});
-            var adminAcc = accounts[originalAdminSession.email];
-            if (adminAcc) {
-                currentUser = { uid: adminAcc.uid, email: originalAdminSession.email };
-                userProfile = Object.assign({}, userProfile, adminAcc.profile || {});
-                entries = adminAcc.entries || {};
-            }
-            originalAdminSession = null;
-            enterApp();
-            switchMainTab('board');
-            showToast('🔙 กลับสู่บัญชีแอดมินเรียบร้อยแล้วครับ');
-        }
-
-        function adminDeleteUser(targetUid, targetName) {
-            if (!isAdmin()) {
-                showToast('เฉพาะแอดมินเท่านั้นที่ลบโปรไฟล์ได้ครับ');
-                return;
-            }
-            if (!window.confirm('ยืนยันการลบโปรไฟล์ "' + targetName + '" ออกจากระบบและ Cloud ถาวรหรือไม่?')) {
-                return;
-            }
-            var accounts = readJSON(STORAGE_ACCOUNTS, {});
-            var deletedKey = null;
-            for (var key in accounts) {
-                if (accounts.hasOwnProperty(key) && accounts[key].uid === targetUid) {
-                    deletedKey = key;
-                    delete accounts[key];
-                    break;
-                }
-            }
-            if (!deletedKey) {
-                showToast('ไม่พบโปรไฟล์ที่ต้องการลบครับ');
-                return;
-            }
-            var allCheers = readJSON(STORAGE_CHEERS, []).filter(function(c) {
-                return c.fromUid !== targetUid && c.toUid !== targetUid;
-            });
-            writeJSON(STORAGE_ACCOUNTS, accounts);
-            writeJSON(STORAGE_CHEERS, allCheers);
+        function closeRosterModal() { document.getElementById('rosterModal').classList.add('hidden'); }
+        function deleteMyRosterImage() {
+            userProfile.rosterImage = '';
+            saveUserData(function() { showToast('ลบรูปตารางเวรแล้ว'); });
+            document.getElementById('rosterImageWrap').classList.add('hidden');
+            document.getElementById('rosterEmptyMsg').classList.remove('hidden');
             renderFriendsBoard();
-            pushToCloud(function(ok) {
-                if (ok) showToast('🗑️ ลบโปรไฟล์ "' + targetName + '" ออกจาก Cloud เรียบร้อยแล้ว!');
-                else showToast('⚠️ ลบในเครื่องแล้ว แต่ซิงก์ขึ้น Cloud ไม่สำเร็จ');
-            });
         }
-
-        function renderCheers() {
-            var box = document.getElementById('cheersInbox');
-            if (!box || !currentUser) return;
-            var allCheers = readJSON(STORAGE_CHEERS, []);
-            var mine = allCheers.filter(function(c) {
-                return c.toUid === currentUser.uid;
-            }).sort(function(a, b) {
-                return (b.createdAt || 0) - (a.createdAt || 0);
-            }).slice(0, 15);
-
-            if (!mine.length) {
-                box.innerHTML = '<p class="text-sm text-slate-400">ยังไม่มีกำลังใจเข้ามา ส่งกำลังใจให้เพื่อนก่อนเลย!</p>';
-                return;
-            }
-            box.innerHTML = mine.map(function(c) {
-                var msgHtml = c.message
-                    ? '<div class="text-xs text-slate-600 mt-0.5">"' + escapeHtml(c.message) + '"</div>'
-                    : '';
-                return '<div class="flex items-center justify-between gap-2 bg-amber-50 border border-amber-100 rounded-xl px-3.5 py-2 text-sm">' +
-                    '<div><span><b class="text-amber-900">' + escapeHtml(c.fromName) + '</b> ส่งกำลังใจให้คุณ</span>' + msgHtml + '</div>' +
-                    '<span class="text-xl shrink-0">' + escapeHtml(c.emoji) + '</span>' +
-                    '</div>';
-            }).join('');
-        }
-
-        function sendCheerWithMsg(toUid, toName, inputId, emoji) {
-            var inputEl = document.getElementById(inputId);
-            var msg = inputEl ? inputEl.value.trim() : '';
-            if (emoji === '💌' && !msg) {
-                showToast('กรุณาพิมพ์ข้อความให้กำลังใจก่อนกดส่งนะครับ');
-                return;
-            }
-            sendCheer(toUid, toName, emoji, msg);
-            if (inputEl) inputEl.value = '';
-        }
-
-        function sendCheer(toUid, toName, emoji, message) {
-            if (!currentUser) return;
-            var allCheers = readJSON(STORAGE_CHEERS, []);
-            allCheers.push({
-                fromUid: currentUser.uid,
-                fromName: userProfile.name,
-                toUid: toUid,
-                emoji: emoji,
-                message: message || '',
-                createdAt: Date.now()
-            });
-            if (allCheers.length > 200) {
-                allCheers = allCheers.slice(allCheers.length - 200);
-            }
-            writeJSON(STORAGE_CHEERS, allCheers);
-            pushToCloud();
-            showToast('ส่งกำลังใจ ' + emoji + ' ให้ ' + toName + ' เรียบร้อย!');
-        }
-
-        // ==================== ROSTER IMAGE UPLOAD & SHARE ====================
-        function openRosterModal() {
-            document.getElementById('rosterModal').classList.remove('hidden');
-            document.getElementById('rosterStatus').classList.add('hidden');
-            document.getElementById('rosterFileInput').value = '';
-            document.getElementById('deleteRosterBtn').classList.remove('hidden');
-            var accounts = readJSON(STORAGE_ACCOUNTS, {});
-            var myAcc = currentUser ? accounts[currentUser.email] : null;
-            var imgData = myAcc && myAcc.rosterImage ? myAcc.rosterImage : '';
-            if (imgData) {
-                document.getElementById('rosterViewerTitle').textContent = 'รูปตารางเวรของคุณ:';
-                document.getElementById('rosterSavedImg').src = imgData;
-                document.getElementById('rosterSavedWrap').classList.remove('hidden');
-            } else {
-                document.getElementById('rosterSavedWrap').classList.add('hidden');
-            }
-        }
-
-        function viewFriendRoster(uid, name) {
-            var accounts = readJSON(STORAGE_ACCOUNTS, {});
-            var foundImg = '';
-            for (var key in accounts) {
-                if (accounts.hasOwnProperty(key) && accounts[key].uid === uid) {
-                    foundImg = accounts[key].rosterImage || '';
-                    break;
-                }
-            }
-            if (!foundImg) { showToast('เพื่อนคนนี้ยังไม่ได้อัปโหลดรูปตารางเวรครับ'); return; }
-            document.getElementById('rosterModal').classList.remove('hidden');
-            document.getElementById('rosterStatus').classList.add('hidden');
-            document.getElementById('rosterViewerTitle').textContent = 'รูปตารางเวรของ ' + name + ':';
-            document.getElementById('rosterSavedImg').src = foundImg;
-            document.getElementById('rosterSavedWrap').classList.remove('hidden');
-            document.getElementById('deleteRosterBtn').classList.add('hidden');
-        }
-
-        function closeRosterModal() {
-            document.getElementById('rosterModal').classList.add('hidden');
-        }
-
-        function setRosterStatus(msg, isError) {
-            var el = document.getElementById('rosterStatus');
-            el.textContent = msg;
-            el.className = isError
-                ? 'mb-4 p-3 rounded-xl text-sm font-medium bg-rose-50 text-rose-700 border border-rose-200'
-                : 'mb-4 p-3 rounded-xl text-sm font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
-            el.classList.remove('hidden');
-        }
-
-        function handleRosterImageSave(e) {
+        function handleRosterImageSelect(e) {
             var file = e.target.files && e.target.files[0];
             if (!file) return;
-            if (!file.type.startsWith('image/')) {
-                setRosterStatus('กรุณาเลือกไฟล์รูปภาพ (.jpg, .png) เท่านั้นครับ', true);
-                return;
-            }
-            setRosterStatus('กำลังย่อขนาดและอัปโหลดรูปขึ้น Cloud...', false);
+            var statusEl = document.getElementById('rosterUploadStatus');
+            statusEl.textContent = '⏳ กำลังบีบอัดรูปและอัปโหลดขึ้น Cloud...';
+            statusEl.className = 'text-xs font-medium px-3 py-2 rounded-xl bg-sky-50 text-sky-700';
+            statusEl.classList.remove('hidden');
             var reader = new FileReader();
             reader.onload = function(ev) {
                 var img = new Image();
                 img.onload = function() {
-                    var maxW = 900, quality = 0.6, compressedDataUrl = '', tries = 0;
-                    while (tries < 6) {
-                        var scale = img.width > maxW ? (maxW / img.width) : 1;
-                        var canvas = document.createElement('canvas');
+                    var maxW = 720, quality = 0.55, dataUrl = '';
+                    var canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
+                    for (var i = 0; i < 6; i++) {
+                        var scale = Math.min(1, maxW / img.width);
                         canvas.width = Math.round(img.width * scale);
                         canvas.height = Math.round(img.height * scale);
-                        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-                        compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
-                        if (compressedDataUrl.length <= 45000) break;
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        dataUrl = canvas.toDataURL('image/jpeg', quality);
+                        if (dataUrl.length < 48000) break;
                         maxW = Math.round(maxW * 0.8);
-                        quality = Math.max(0.3, quality - 0.1);
-                        tries++;
+                        quality = Math.max(0.28, quality - 0.08);
                     }
-                    var accounts = readJSON(STORAGE_ACCOUNTS, {});
-                    if (currentUser && accounts[currentUser.email]) {
-                        accounts[currentUser.email].rosterImage = compressedDataUrl;
-                        writeJSON(STORAGE_ACCOUNTS, accounts);
-                        pushToCloud(function(ok, totalBytes) {
-                            if (ok) {
-                                setRosterStatus('✅ อัปโหลดขึ้น Cloud สำเร็จ! (' + Math.round(compressedDataUrl.length / 1024) + ' KB) เพื่อนๆ กดดูในบอร์ดเพื่อนได้เลยครับ', false);
-                            } else {
-                                setRosterStatus('⚠️ บันทึกในเครื่องได้ แต่ส่งขึ้น Cloud ไม่ผ่าน (ข้อมูลรวม ' + Math.round(totalBytes / 1024) + ' KB เกินโควตาฟรี JSONBin 100 KB)', true);
-                            }
-                        });
-                    }
-                    document.getElementById('rosterViewerTitle').textContent = 'รูปตารางเวรของคุณ:';
-                    document.getElementById('rosterSavedImg').src = compressedDataUrl;
-                    document.getElementById('rosterSavedWrap').classList.remove('hidden');
-                    document.getElementById('deleteRosterBtn').classList.remove('hidden');
-                    renderFriendsBoard();
+                    userProfile.rosterImage = dataUrl;
+                    document.getElementById('rosterPreviewImg').src = dataUrl;
+                    document.getElementById('rosterImageWrap').classList.remove('hidden');
+                    document.getElementById('rosterDeleteBtn').classList.remove('hidden');
+                    document.getElementById('rosterEmptyMsg').classList.add('hidden');
+                    saveUserData(function(ok) {
+                        if (ok) {
+                            statusEl.textContent = '✅ อัปโหลดขึ้น Cloud สำเร็จ! เพื่อนทุกคนกดดูได้แล้ว';
+                            statusEl.className = 'text-xs font-medium px-3 py-2 rounded-xl bg-emerald-50 text-emerald-700';
+                        } else {
+                            statusEl.textContent = '⚠️ บันทึกในเครื่องแล้ว แต่ส่งขึ้น Cloud ไม่สำเร็จ (ไฟล์อาจใหญ่เกินโควตา)';
+                            statusEl.className = 'text-xs font-medium px-3 py-2 rounded-xl bg-amber-50 text-amber-800';
+                        }
+                        renderFriendsBoard();
+                    });
                 };
                 img.src = ev.target.result;
             };
             reader.readAsDataURL(file);
         }
 
-        function deleteMyRosterImage() {
+        // ==================== ADMIN TOOLS ====================
+        function adminEditUser(email) {
+            if (!isAdmin()) return;
+            var acc = readJSON(STORAGE_ACCOUNTS, {})[email];
+            if (!acc) return;
+            if (!adminRealUser) adminRealUser = { uid: currentUser.uid, email: currentUser.email };
+            currentUser = { uid: acc.uid, email: email };
+            userProfile = Object.assign({}, userProfile, acc.profile || {});
+            entries = acc.entries || {};
+            enterApp();
+            showToast('กำลังแก้ไขบัญชี: ' + userProfile.name);
+        }
+        function exitAdminImpersonate() {
+            if (!adminRealUser) return;
+            var acc = readJSON(STORAGE_ACCOUNTS, {})[adminRealUser.email];
+            currentUser = { uid: adminRealUser.uid, email: adminRealUser.email };
+            adminRealUser = null;
+            if (acc) { userProfile = Object.assign({}, userProfile, acc.profile || {}); entries = acc.entries || {}; }
+            enterApp();
+            showToast('กลับสู่บัญชีแอดมินเรียบร้อย');
+        }
+        function adminDeleteUser(email, name) {
+            if (!isAdmin()) return;
             var accounts = readJSON(STORAGE_ACCOUNTS, {});
-            if (currentUser && accounts[currentUser.email]) {
-                delete accounts[currentUser.email].rosterImage;
-                writeJSON(STORAGE_ACCOUNTS, accounts);
-                pushToCloud();
-            }
-            document.getElementById('rosterSavedWrap').classList.add('hidden');
-            setRosterStatus('ลบรูปตารางเวรเรียบร้อยแล้วครับ', false);
+            if (!accounts[email]) return;
+            var targetUid = accounts[email].uid;
+            delete accounts[email];
+            writeJSON(STORAGE_ACCOUNTS, accounts);
+            var cheers = readJSON(STORAGE_CHEERS, []).filter(function(c) { return c.toUid !== targetUid && c.fromUid !== targetUid; });
+            writeJSON(STORAGE_CHEERS, cheers);
+            pushToCloud();
             renderFriendsBoard();
+            showToast('ลบโปรไฟล์ ' + name + ' เรียบร้อยแล้ว');
         }
 
-        // ==================== BOOTSTRAP ====================
+        // ==================== FRIENDS BOARD & CHEERS ====================
+        function renderFriendsBoard() {
+            var accounts = readJSON(STORAGE_ACCOUNTS, {}), list = [];
+            for (var email in accounts) {
+                if (!accounts.hasOwnProperty(email) || !accounts[email].profile) continue;
+                var acc = accounts[email], st = computeStats(acc.profile, acc.entries || {});
+                list.push({ email: email, uid: acc.uid, name: acc.profile.name, deptKey: acc.profile.deptKey, position: acc.profile.position, hotel: acc.profile.hotel, worked: st.worked, pctAll: st.pctAll, remain: st.calRemain, hours: st.hours, hasRoster: !!acc.profile.rosterImage });
+            }
+            list.sort(function(a, b) { return b.pctAll - a.pctAll; });
+            var q = (document.getElementById('friendSearchInput').value || '').trim().toLowerCase();
+            if (q) list = list.filter(function(f) { return (f.name + ' ' + f.position + ' ' + f.hotel).toLowerCase().indexOf(q) !== -1; });
+            document.getElementById('friendsCount').textContent = list.length + ' คน';
+            var grid = document.getElementById('friendsGrid');
+            if (!list.length) { grid.innerHTML = '<div class="col-span-full text-center py-8 text-sm text-slate-400">ไม่พบเพื่อนในระบบครับ</div>'; return; }
+            var showAdmin = isAdmin();
+            grid.innerHTML = list.map(function(f) {
+                var isMe = currentUser && f.uid === currentUser.uid;
+                var safeUid = escapeHtml(f.uid), safeEmail = escapeHtml(f.email), safeName = escapeHtml(f.name).replace(/'/g, '');
+                var msgId = 'cheer_' + safeUid.replace(/[^a-zA-Z0-9_-]/g, '');
+                var rosterBtn = f.hasRoster ? '<button type="button" onclick="openFriendRosterModal(\'' + safeEmail + '\')" class="w-full py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-semibold transition">🖼️ ดูรูปตารางเวรของ ' + escapeHtml(f.name) + '</button>' : '';
+                var adminBtns = (showAdmin && !isMe) ? '<div class="flex gap-1.5 pt-1">' +
+                    '<button type="button" onclick="adminEditUser(\'' + safeEmail + '\')" class="flex-1 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-semibold">✏️ แก้ไขบัญชี</button>' +
+                    '<button type="button" onclick="adminDeleteUser(\'' + safeEmail + '\',\'' + safeName + '\')" class="flex-1 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-semibold">🗑️ ลบโปรไฟล์</button></div>' : '';
+                var cheerBox = isMe ? '' : '<div class="space-y-2 pt-2 border-t border-slate-100"><div class="flex gap-1.5"><input type="text" id="' + msgId + '" placeholder="พิมพ์กำลังใจ..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs outline-none focus:ring-2 focus:ring-emerald-400"><button type="button" onclick="sendCheerWithMsg(\'' + safeUid + '\',\'' + safeName + '\',\'' + msgId + '\',\'💌\')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">ส่ง</button></div><div class="flex gap-1.5">' +
+                    ['🔥','💪','🌟','☕'].map(function(em) { return '<button type="button" onclick="sendCheerWithMsg(\'' + safeUid + '\',\'' + safeName + '\',\'' + msgId + '\',\'' + em + '\')" class="flex-1 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-100 text-sm transition">' + em + '</button>'; }).join('') + '</div></div>';
+                return '<div class="rounded-2xl border ' + (isMe ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200 bg-white') + ' p-4 space-y-3">' +
+                    '<div class="flex items-start justify-between gap-2"><div class="flex items-center gap-2.5"><span class="text-2xl">' + getDeptIcon(f.deptKey) + '</span><div><div class="font-bold text-slate-900 text-sm">' + escapeHtml(f.name) + (isMe ? ' <span class="text-xs text-emerald-600">(คุณ)</span>' : '') + '</div><div class="text-xs text-slate-500">' + escapeHtml(f.position) + '</div><div class="text-[11px] text-slate-400">' + escapeHtml(f.hotel) + '</div></div></div><span class="text-lg font-extrabold text-emerald-600">' + f.pctAll + '%</span></div>' +
+                    '<div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-emerald-500 rounded-full" style="width:' + f.pctAll + '%"></div></div>' +
+                    '<div class="flex justify-between text-xs text-slate-600"><span>เข้างาน <b>' + f.worked + '</b> วัน</span><span>เหลือ <b>' + f.remain + '</b> วัน</span><span><b>' + f.hours + '</b> ชม.</span></div>' +
+                    rosterBtn + adminBtns + cheerBox + '</div>';
+            }).join('');
+        }
+        function renderCheers() {
+            var box = document.getElementById('cheersInbox');
+            if (!currentUser) return;
+            var mine = readJSON(STORAGE_CHEERS, []).filter(function(c) { return c.toUid === currentUser.uid; }).sort(function(a, b) { return (b.createdAt || 0) - (a.createdAt || 0); }).slice(0, 15);
+            if (!mine.length) { box.innerHTML = '<p class="text-sm text-slate-400">ยังไม่มีกำลังใจเข้ามา ส่งกำลังใจให้เพื่อนก่อนเลย!</p>'; return; }
+            box.innerHTML = mine.map(function(c) {
+                return '<div class="flex items-center justify-between gap-2 bg-amber-50 border border-amber-100 rounded-xl px-3.5 py-2 text-sm"><div><span><b class="text-amber-900">' + escapeHtml(c.fromName) + '</b> ส่งกำลังใจให้คุณ</span>' + (c.message ? '<div class="text-xs text-slate-600 mt-0.5">"' + escapeHtml(c.message) + '"</div>' : '') + '</div><span class="text-xl shrink-0">' + escapeHtml(c.emoji) + '</span></div>';
+            }).join('');
+        }
+        function sendCheerWithMsg(toUid, toName, inputId, emoji) {
+            var el = document.getElementById(inputId), msg = el ? el.value.trim() : '';
+            if (emoji === '💌' && !msg) { showToast('กรุณาพิมพ์ข้อความก่อนกดส่งครับ'); return; }
+            var all = readJSON(STORAGE_CHEERS, []);
+            all.push({ fromUid: currentUser.uid, fromName: userProfile.name, toUid: toUid, emoji: emoji, message: msg, createdAt: Date.now() });
+            if (all.length > 200) all = all.slice(all.length - 200);
+            writeJSON(STORAGE_CHEERS, all); pushToCloud();
+            if (el) el.value = '';
+            showToast('ส่งกำลังใจ ' + emoji + ' ให้ ' + toName + ' เรียบร้อย!');
+        }
+
         (function initApp() {
             var session = readJSON(STORAGE_SESSION, null);
-            if (session && session.uid) {
-                var accounts = readJSON(STORAGE_ACCOUNTS, {});
-                var matched = null;
-                if (session.email && accounts[session.email]) {
-                    matched = accounts[session.email];
-                } else {
-                    for (var key in accounts) {
-                        if (accounts[key].uid === session.uid) { matched = accounts[key]; break; }
-                    }
-                }
-                if (matched) {
-                    currentUser = { uid: matched.uid, email: session.email };
-                    userProfile = Object.assign({}, userProfile, matched.profile || {});
-                    entries = matched.entries || {};
-                    enterApp();
-                }
+            if (session && session.email) {
+                var acc = readJSON(STORAGE_ACCOUNTS, {})[session.email];
+                if (acc) { currentUser = { uid: acc.uid, email: session.email }; userProfile = Object.assign({}, userProfile, acc.profile || {}); entries = acc.entries || {}; enterApp(); }
             }
             pullFromCloud(true);
         })();
